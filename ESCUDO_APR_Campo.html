@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a5f">
+<title>ESCUDO — APR de Campo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#eef1f5;--sf:#fff;--sf2:#f4f6f9;--bd:#dde1e8;
+  --ink:#0d1117;--ink2:#3a4152;--ink3:#6b7385;
+  --navy:#1e3a5f;--navy2:#0d1b2a;
+  --blue:#0891b2;--blue-lt:#e0f2fe;
+  --gold:#d97706;--gold-lt:#fef3c7;--gold2:#fbbf24;
+  --green:#065f46;--green-lt:#d1fae5;--green-md:#10b981;
+  --red:#991b1b;--red-lt:#fee2e2;--red-md:#dc2626;
+  --purple:#6d28d9;--purple-lt:#ede9fe;
+  --r:10px;--sh:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+}
+body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-tap-highlight-color:transparent;font-size:14px}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px}
+
+/* topo */
+.top{background:var(--navy);padding:.65rem 1rem;display:flex;align-items:center;gap:9px;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.top .nm{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--gold2);letter-spacing:2.5px}
+.top .sb{font-size:8px;color:rgba(255,255,255,.5);letter-spacing:1.4px;text-transform:uppercase}
+.top .r{margin-left:auto;display:flex;gap:6px;align-items:center}
+.pill{font-size:9px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:4px 9px;border-radius:20px;border:1px solid transparent}
+.sync{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.3);color:#10b981}
+.sync.off{background:rgba(217,119,6,.15);border-color:rgba(217,119,6,.35);color:var(--gold2)}
+.perf{background:var(--gold2);color:var(--navy);border:0}
+
+/* navegação */
+.nav{background:var(--sf);border-bottom:1px solid var(--bd);display:flex;position:sticky;top:46px;z-index:40}
+.nav button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:.7rem .3rem;font-size:11px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:var(--ink3)}
+.nav button.on{color:var(--blue);border-bottom-color:var(--blue)}
+
+.wrap{max-width:920px;margin:0 auto;padding:12px 12px 90px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:12px}
+.card h3{font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.card h3 .act{margin-left:auto}
+.muted{color:var(--ink3);font-size:12px}
+.empty{color:var(--ink3);font-size:12.5px;padding:10px;text-align:center;background:var(--sf2);border-radius:8px}
+
+.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.p{background:var(--navy);color:#fff}
+.btn.g{background:var(--gold);color:#fff}
+.btn.ok{background:var(--green-md);color:#fff}
+.btn.dg{background:var(--red-md);color:#fff}
+.btn.o{background:var(--sf);border:1px solid var(--bd);color:var(--ink2)}
+.btn.sm{padding:6px 10px;font-size:12px}
+.btn.xs{padding:4px 8px;font-size:11px;border-radius:6px}
+.btn.full{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+
+/* lista de OMs */
+.tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tools input,.tools select{flex:1;min-width:140px;padding:10px;border:1px solid var(--bd);border-radius:8px;background:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.chip{white-space:nowrap;border:1px solid var(--bd);background:#fff;border-radius:20px;padding:5px 11px;font-size:11.5px;font-weight:700;color:var(--ink2)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.om{display:block;background:var(--sf);border:1px solid var(--bd);border-left:4px solid var(--bd);border-radius:var(--r);padding:12px;margin-bottom:9px;box-shadow:var(--sh);cursor:pointer}
+.om:hover{border-color:#b9c3d1}
+.om .l1{display:flex;align-items:center;gap:8px}
+.om .num{font-weight:800;font-size:13px;color:var(--navy)}
+.om .ds{font-size:13.5px;font-weight:600;margin:4px 0 6px}
+.om .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--ink3)}
+.st{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;padding:3px 8px;border-radius:20px;margin-left:auto;white-space:nowrap}
+
+/* detalhe */
+.hd{background:linear-gradient(135deg,var(--navy) 0%,#0f2847 100%);color:#fff;border-radius:var(--r);padding:14px;margin-bottom:10px}
+.hd .back{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:6px;padding:5px 9px;font-size:12px;font-weight:700;margin-bottom:8px}
+.hd .num{font-family:'Syne',sans-serif;font-size:18px;color:var(--gold2);letter-spacing:1px}
+.hd .ds{font-size:14px;font-weight:600;margin:3px 0 8px}
+.hd .meta{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:rgba(255,255,255,.75)}
+.flow{display:flex;gap:4px;margin:10px 0 2px}
+.flow div{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.2)}
+.flow div.d{background:var(--gold2)}
+.flowl{display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.4px}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:10px;padding-bottom:3px}
+.tabs button{white-space:nowrap;border:1px solid var(--bd);background:#fff;border-radius:8px;padding:8px 11px;font-size:12px;font-weight:700;color:var(--ink2)}
+.tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tabs .bd{background:var(--red-md);color:#fff;border-radius:10px;padding:0 6px;font-size:10px;margin-left:4px}
+
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;font-size:13px}
+.kv b{color:var(--ink3);font-weight:600;font-size:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink3);padding:6px;border-bottom:1px solid var(--bd)}
+.tbl td{padding:7px 6px;border-bottom:1px solid var(--sf2);vertical-align:top}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:12px;background:var(--sf2);color:var(--ink2);margin:2px 3px 2px 0}
+.tag.b{background:var(--blue-lt);color:#075985}
+.tag.y{background:var(--gold-lt);color:#92400e}
+.tag.gr{background:var(--green-lt);color:var(--green)}
+.tag.r{background:var(--red-lt);color:var(--red)}
+.tag.pu{background:var(--purple-lt);color:var(--purple)}
+
+.risk{border:1px solid var(--bd);border-left:4px solid var(--bd);border-radius:8px;padding:10px;margin-bottom:8px;background:#fff}
+.risk .t{font-weight:800;font-size:13px}
+.risk .c{font-size:12px;color:var(--ink2);margin:2px 0 6px}
+.risk ul{margin:4px 0 0 18px;font-size:12.5px}
+.risk .lv{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:11px}
+
+.alert{border-radius:8px;padding:10px 12px;font-size:12.5px;font-weight:600;margin-bottom:10px;display:flex;gap:8px;align-items:flex-start}
+.alert.r{background:var(--red-lt);color:var(--red)}
+.alert.y{background:var(--gold-lt);color:#92400e}
+.alert.g{background:var(--green-lt);color:var(--green)}
+.alert.b{background:var(--blue-lt);color:#075985}
+
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.media .m{position:relative;border-radius:8px;overflow:hidden;background:#000;aspect-ratio:1;cursor:pointer}
+.media .m img,.media .m video{width:100%;height:100%;object-fit:cover;display:block}
+.media .m .cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:10px;padding:14px 6px 5px}
+.media .m .ty{position:absolute;top:5px;left:5px;background:rgba(0,0,0,.6);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:10px;text-transform:uppercase}
+.media .m.lk{display:flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;font-size:12px;text-align:center;padding:8px}
+
+.fb{border:1px solid var(--bd);border-radius:8px;padding:10px;margin-bottom:8px;background:#fff}
+.fb .h{display:flex;gap:8px;align-items:center;font-size:12px;margin-bottom:4px}
+.fb .h b{font-size:13px}
+.tl{border-left:2px solid var(--bd);margin-left:6px;padding-left:12px}
+.tl .e{position:relative;padding:0 0 10px;font-size:12.5px}
+.tl .e:before{content:'';position:absolute;left:-17px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.tl .e small{display:block;color:var(--ink3);font-size:11px}
+
+.exbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:45;box-shadow:0 -3px 10px rgba(0,0,0,.06)}
+.exbar .btn{flex:1;padding:12px}
+
+/* painel */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:12px;box-shadow:var(--sh)}
+.kpi .v{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--navy)}
+.kpi .l{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--ink3)}
+.bar{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px}
+.bar .lb{width:150px;flex-shrink:0}
+.bar .tr{flex:1;height:14px;background:var(--sf2);border-radius:7px;overflow:hidden}
+.bar .fl{height:100%;border-radius:7px}
+.bar .n{width:28px;text-align:right;font-weight:800}
+
+/* modal */
+.mbg{position:fixed;inset:0;background:rgba(13,27,42,.55);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.mbg.on{display:flex}
+@media(min-width:700px){.mbg{align-items:center}}
+.mdl{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.mdl{border-radius:14px}}
+.mdl h2{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:12px;display:flex;align-items:center}
+.mdl h2 button{margin-left:auto;background:var(--sf2);border:0;border-radius:6px;width:30px;height:30px;font-size:16px}
+.f{margin-bottom:11px}
+.f label{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--ink2);margin-bottom:4px}
+.f label i{font-style:normal;color:var(--red-md)}
+.f input,.f select,.f textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:#fff}
+.f textarea{min-height:76px;resize:vertical}
+.f .hint{font-size:11px;color:var(--ink3);margin-top:3px}
+.ck{display:flex;flex-wrap:wrap;gap:6px}
+.ck label{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--bd);border-radius:20px;padding:6px 10px;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink2);cursor:pointer;margin:0}
+.ck input{width:auto;accent-color:var(--navy)}
+.ck label:has(input:checked){background:var(--navy);color:#fff;border-color:var(--navy)}
+.yn{display:flex;gap:6px}
+.yn label{flex:1;text-align:center;border:1px solid var(--bd);border-radius:8px;padding:8px;font-size:12px;font-weight:700;cursor:pointer;margin:0;text-transform:none;letter-spacing:0}
+.yn input{display:none}
+.yn label:has(input:checked){background:var(--navy);color:#fff;border-color:var(--navy)}
+.mx{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prev{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.prev div{width:64px;height:64px;border-radius:6px;overflow:hidden;background:#000;position:relative;font-size:9px;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center}
+.prev img{width:100%;height:100%;object-fit:cover}
+.prev b{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.7);border-radius:50%;width:18px;height:18px;line-height:18px;text-align:center;cursor:pointer}
+
+.view{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;display:none;align-items:center;justify-content:center;flex-direction:column;padding:16px}
+.view.on{display:flex}
+.view img,.view video{max-width:100%;max-height:80vh;border-radius:6px}
+.view p{color:#fff;font-size:12px;margin-top:8px;text-align:center}
+.view button{position:absolute;top:12px;right:12px;background:#fff;border:0;border-radius:50%;width:36px;height:36px;font-size:18px}
+
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--navy2);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;transition:all .25s;z-index:400;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.ldg{position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:350;display:none;align-items:center;justify-content:center;font-weight:700;color:var(--navy)}
+.ldg.on{display:flex}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5l-8-3Z" fill="#fbbf24"/><path d="m8.5 12 2.3 2.3L15.5 9.6" stroke="#1e3a5f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div><div class="nm">ESCUDO</div><div class="sb">APR de Campo · OM</div></div>
+  <div class="r">
+    <span class="pill sync off" id="sync">local</span>
+    <button class="pill perf" id="perfBtn" onclick="App.trocarPerfil()">Perfil</button>
+  </div>
+</div>
+<div class="nav" id="nav">
+  <button data-v="lista" onclick="App.ir('lista')">Ordens (OM)</button>
+  <button data-v="painel" onclick="App.ir('painel')">Painel</button>
+</div>
+<div class="wrap" id="app"></div>
+<div id="exbar"></div>
+
+<div class="mbg" id="mbg"><div class="mdl" id="mdl"></div></div>
+<div class="view" id="view" onclick="if(event.target===this)App.fecharView()"><button onclick="App.fecharView()">✕</button><div id="viewc"></div></div>
+<div class="toast" id="toast"></div>
+<div class="ldg" id="ldg">Enviando…</div>
+
+<script type="module">
+/* ═══════════════════════════════════════════════════════════════
+   ESCUDO — APR de Campo (OM → Planejamento → Avaliação de campo →
+   Liberação → Execução → Feedback)
+   Dados no Firebase: escudoAPR/oms/{id}  e  escudoAPR/midias/{omId}/{id}
+   (mídias ficam separadas para a lista de OMs carregar rápido)
+   Equipes: lidas de escudo/teams (somente leitura)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── CONFIGURAÇÃO ─────────────────────────────────────────────── */
+const FB_CFG = {
+  apiKey:"AIzaSyDP74FugIertZsbbi-LjUeNowEfWPqnmHo",
+  authDomain:"escudo-in-haus.firebaseapp.com",
+  databaseURL:"https://escudo-in-haus-default-rtdb.firebaseio.com",
+  projectId:"escudo-in-haus",
+  storageBucket:"escudo-in-haus.firebasestorage.app",
+  messagingSenderId:"961467182857",
+  appId:"1:961467182857:web:1458526eca1e78fddf6dd8"
+};
+const ROOT = 'escudoAPR';
+// PIN para os perfis que editam (Planejamento, Liderança, Segurança).
+// Deixe '' para não pedir PIN. Executante nunca pede PIN.
+const PIN_EDICAO = '';
+const VIDEO_MAX_MB = 50;        // limite de envio de vídeo (Firebase Storage)
+const VIDEO_SEM_STORAGE_MB = 7;
+const PDF_SEM_STORAGE_MB = 4;     // PDF da OM direto no banco quando não houver Storage // se o Storage falhar, vídeos até este tamanho vão direto no banco
+
+/* ── CATÁLOGOS (edite à vontade) ──────────────────────────────── */
+const PERFIS = {
+  plan:{n:'Planejamento',ico:'🗂️'},
+  lid:{n:'Liderança',ico:'👷'},
+  seg:{n:'Segurança',ico:'🦺'},
+  exec:{n:'Executante',ico:'🔧'}
+};
+const STATUS = {
+  planejada:{n:'Planejada',c:'#64748b',bg:'#f1f5f9',step:0},
+  agendada:{n:'Avaliação agendada',c:'#0369a1',bg:'#e0f2fe',step:1},
+  bloqueada:{n:'Não liberada',c:'#991b1b',bg:'#fee2e2',step:2},
+  restricao:{n:'Liberada c/ restrição',c:'#92400e',bg:'#fef3c7',step:3},
+  liberada:{n:'Liberada',c:'#065f46',bg:'#d1fae5',step:3},
+  execucao:{n:'Em execução',c:'#6d28d9',bg:'#ede9fe',step:4},
+  paralisada:{n:'Paralisada',c:'#fff',bg:'#dc2626',step:4},
+  concluida:{n:'Concluída',c:'#fff',bg:'#065f46',step:5}
+};
+const FLOW = ['OM','Avaliação','Parecer','Liberada','Execução','Concluída'];
+const TIPOS_RECURSO = ['Material / Peça','Ferramenta','Equipamento','GRPM (dispositivo)','EPI','EPC / Sinalização','Içamento / Guindaste','Mobilização / Logística','Andaime','Veículo','Mão de obra','Outros'];
+const PERIGOS = ['Trabalho em altura','Espaço confinado','Eletricidade','Energias acumuladas (hidráulica/pneumática/mola)','Movimentação e içamento de carga','Partes móveis / rotativas','Trabalho a quente (solda/corte)','Produtos químicos','Polpa de minério / afogamento','Trabalho próximo à água (draga/bacia)','Ruído','Calor / exposição solar','Poeira / particulado','Ergonomia / esforço físico','Queda no mesmo nível','Tráfego de veículos e equipamentos','Ferramentas manuais','Superfície quente','Pressão (linhas/vasos)','Interferência operacional'];
+const TREINAMENTOS = ['Integração Samarco','NR-06 EPI','NR-10 Básico','NR-10 SEP','NR-11 Movimentação de cargas','NR-12 Máquinas','NR-18 PEMT','NR-20 Inflamáveis','NR-33 Trabalhador','NR-33 Vigia','NR-34 Trabalho a quente','NR-35 Trabalho em altura','Bloqueio de energias (LOTO)','Rigger / Sinaleiro','Operação de draga / embarcação'];
+const PERMISSOES = ['PT — Permissão de Trabalho','PTQ — Trabalho a Quente','PET — Espaço Confinado','Bloqueio / LOTO','Plano de Rigging','Liberação de Área Operacional','Trabalho em Altura (checklist)'];
+const MOTIVOS_PARALISACAO = ['Condição insegura no local','Falta de recurso / ferramenta','Risco não previsto na APR','Mudança de escopo','Interferência operacional','Condição climática','Falha de equipamento','Outro'];
+const FB_TIPOS = {
+  inicio:{n:'Início da atividade',ico:'▶️',c:'b'},
+  observacao:{n:'Observação',ico:'📝',c:''},
+  paralisacao:{n:'Paralisação',ico:'⛔',c:'r'},
+  conclusao:{n:'Conclusão',ico:'✅',c:'gr'}
+};
+
+// usada só se escudo/teams não carregar
+const TEAMS_RESERVA = {
+  A:{label:'Turno A',enc:{n:'CLEUTON FERREIRA DOS SANTOS'}}, B:{label:'Turno B',enc:{n:'GEOVANE BRANDAO BELEM'}},
+  C:{label:'Turno C',enc:{n:'EDINALDO DA SILVA SANTOS'}}, D:{label:'Turno D',enc:{n:'FABIANO SCHWANZ'}},
+  prod:{label:'Prod. Pátio/Porto',enc:{n:'CLAUDIO DOS SANTOS'}}, manut:{label:'Manutenção',enc:{n:'HERCULES CARVALHO LOYOLA'}},
+  windfense:{label:'Wind Fence',enc:{n:'FAGNER RANGEL DE SOUZA'}}, cond_insegura:{label:'Condição Insegura',enc:{n:'VANDERLEY SANTOS'}}
+};
+
+/* ── utilitários ──────────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arr = x => Array.isArray(x) ? x.filter(v=>v!=null) : (x && typeof x==='object' ? Object.values(x) : []);
+const ents = x => x && typeof x==='object' ? Object.entries(x).filter(([,v])=>v!=null) : [];
+const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const now = () => new Date().toISOString();
+const fd = s => { if(!s) return '—'; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s); if(m) return `${m[3]}/${m[2]}/${m[1]}`; const d=new Date(s); if(isNaN(d)) return esc(s); return d.toLocaleDateString('pt-BR'); };
+const fdt = s => { if(!s) return '—'; const d=new Date(s); if(isNaN(d)) return esc(s); return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); };
+const hoje = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+function nivel(p,s){ const v=(+p||0)*(+s||0); if(!v) return {n:'—',c:'',v:0}; if(v>=15) return {n:'Crítico',c:'r',v,cor:'#7f1d1d'}; if(v>=10) return {n:'Alto',c:'r',v,cor:'#dc2626'}; if(v>=5) return {n:'Moderado',c:'y',v,cor:'#d97706'}; return {n:'Baixo',c:'gr',v,cor:'#10b981'}; }
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2600); }
+const loading = on => $('ldg').classList.toggle('on', !!on);
+
+/* ── camada de dados: Firebase com fallback local ─────────────── */
+const DB = {
+  mode:'local', fb:null, st:null, subs:{},
+  tree(){ try{ return JSON.parse(localStorage.getItem('escudoAPR_local')||'{}'); }catch(e){ return {}; } },
+  saveTree(t){ try{ localStorage.setItem('escudoAPR_local', JSON.stringify(t)); }catch(e){ toast('Armazenamento local cheio'); } },
+  getPath(t,p){ return p.split('/').reduce((o,k)=>o==null?undefined:o[k], t); },
+  async init(){
+    try{
+      const A = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
+      const D = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js');
+      const app = A.getApps().length ? A.getApps()[0] : A.initializeApp(FB_CFG);
+      this.fb = { db:D.getDatabase(app), ref:D.ref, set:D.set, onValue:D.onValue, get:D.get };
+      this.mode = 'fb';
+      D.onValue(D.ref(this.fb.db,'.info/connected'), s => { const el=$('sync'); el.textContent = s.val()?'online':'offline'; el.classList.toggle('off', !s.val()); });
+      try{
+        const S = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js');
+        this.st = { s:S.getStorage(app), ref:S.ref, up:S.uploadBytes, url:S.getDownloadURL };
+      }catch(e){ console.warn('Storage indisponível', e); }
+    }catch(e){ console.warn('Firebase indisponível — modo local', e); $('sync').textContent='local'; }
+  },
+  async set(path, val){
+    if(val !== null && val !== undefined) val = JSON.parse(JSON.stringify(val));
+    if(this.mode==='fb'){ await this.fb.set(this.fb.ref(this.fb.db, path), val ?? null); return; }
+    const t = this.tree(), ks = path.split('/'); let o = t;
+    for(let i=0;i<ks.length-1;i++){ o[ks[i]] = (o[ks[i]] && typeof o[ks[i]]==='object') ? o[ks[i]] : {}; o = o[ks[i]]; }
+    if(val==null) delete o[ks.at(-1)]; else o[ks.at(-1)] = val;
+    this.saveTree(t);
+    Object.entries(this.subs).forEach(([p,cbs]) => { if(path.startsWith(p) || p.startsWith(path)) cbs.forEach(cb=>cb(this.getPath(this.tree(),p))); });
+  },
+  listen(path, cb){
+    if(this.mode==='fb') return this.fb.onValue(this.fb.ref(this.fb.db, path), s => cb(s.val()));
+    (this.subs[path] = this.subs[path] || []).push(cb);
+    cb(this.getPath(this.tree(), path));
+    return () => { this.subs[path] = (this.subs[path]||[]).filter(x=>x!==cb); };
+  },
+  async upload(path, file){
+    if(this.mode!=='fb' || !this.st) throw new Error('sem storage');
+    const r = this.st.ref(this.st.s, path);
+    await this.st.up(r, file, { contentType:file.type });
+    return await this.st.url(r);
+  }
+};
+
+/* ── mídia ────────────────────────────────────────────────────── */
+function comprimir(file, max=1280, q=.72){
+  return new Promise((res,rej)=>{
+    const rd = new FileReader(); rd.onerror = rej;
+    rd.onload = () => { const im = new Image(); im.onerror = rej;
+      im.onload = () => { const k = Math.min(1, max/Math.max(im.width,im.height));
+        const c = document.createElement('canvas'); c.width = Math.round(im.width*k); c.height = Math.round(im.height*k);
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg', q)); };
+      im.src = rd.result; };
+    rd.readAsDataURL(file);
+  });
+}
+const lerBase64 = f => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f); });
+
+// envia a lista de arquivos pendentes do formulário e devolve quantos subiram
+async function enviarMidias(omId, itens, origem, autor, legenda, extra={}){
+  let ok = 0;
+  for(const it of itens){
+    const id = nid('M');
+    const base = { id, origem, autor:autor||'', legenda:legenda||'', ts:now(), ...extra };
+    try{
+      if(it.tipo==='link'){ await DB.set(`${ROOT}/midias/${omId}/${id}`, {...base, tipo:'link', url:it.url}); ok++; continue; }
+      if(it.tipo==='foto'){ await DB.set(`${ROOT}/midias/${omId}/${id}`, {...base, tipo:'foto', data:it.data}); ok++; continue; }
+      if(it.tipo==='pdf'){
+        let url=null; try{ url = await DB.upload(`${ROOT}/${omId}/${id}.pdf`, it.file); }catch(e){ console.warn('upload PDF falhou', e); }
+        if(url){ await DB.set(`${ROOT}/midias/${omId}/${id}`, {...base, tipo:'pdf', url, nome:it.file.name}); ok++; }
+        else if(it.file.size <= PDF_SEM_STORAGE_MB*1048576){ await DB.set(`${ROOT}/midias/${omId}/${id}`, {...base, tipo:'pdf', data: await lerBase64(it.file), nome:it.file.name}); ok++; }
+        else toast(`PDF acima de ${PDF_SEM_STORAGE_MB} MB sem Storage — os dados foram importados, mas o arquivo não foi anexado.`);
+        continue;
+      }
+      // vídeo
+      const ext = (it.file.name.split('.').pop()||'mp4').toLowerCase();
+      let url = null;
+      try{ url = await DB.upload(`${ROOT}/${omId}/${id}.${ext}`, it.file); }catch(e){ console.warn('upload Storage falhou', e); }
+      if(url){ await DB.set(`${ROOT}/midias/${omId}/${id}`, {...base, tipo:'video', url}); ok++; }
+      else if(it.file.size <= VIDEO_SEM_STORAGE_MB*1048576){
+        await DB.set(`${ROOT}/midias/${omId}/${id}`, {...base, tipo:'video', data: await lerBase64(it.file)}); ok++;
+      } else toast(`Vídeo "${it.file.name}" grande demais (máx. ${VIDEO_SEM_STORAGE_MB} MB sem Storage). Grave um vídeo mais curto ou cole um link.`);
+    }catch(e){ console.error(e); toast('Falha ao enviar uma mídia'); }
+  }
+  return ok;
+}
+
+/* ── estado ───────────────────────────────────────────────────── */
+const S = {
+  oms:{}, teams:{}, midias:{}, perfil:null, nome:'',
+  view:'lista', om:null, tab:'ficha', filtro:'ativas', busca:'', equipe:'',
+  pend:[], unMid:null
+};
+try{ S.perfil = localStorage.getItem('apr_perfil'); S.nome = localStorage.getItem('apr_nome')||''; }catch(e){}
+const urlP = new URLSearchParams(location.search);
+if(urlP.get('perfil')==='exec') S.perfil = 'exec';
+const pode = () => S.perfil && S.perfil!=='exec';
+const podePlan = () => S.perfil==='plan';
+const podeAval = () => S.perfil==='lid' || S.perfil==='seg';
+
+function teamList(){ return ents(Object.keys(S.teams).length?S.teams:TEAMS_RESERVA).map(([k,t])=>({id:k, label:t.label||k, enc:t.enc?.n||'', members:arr(t.members).map(m=>m.n).filter(Boolean)})).sort((a,b)=>a.label.localeCompare(b.label)); }
+function teamById(id){ return teamList().find(t=>t.id===id); }
+const omPath = id => `${ROOT}/oms/${id}`;
+async function hist(omId, txt){ const id=nid('H'); await DB.set(`${omPath(omId)}/hist/${id}`, {txt, quem:quemSou(), ts:now()}); }
+const quemSou = () => (S.nome? S.nome+' · ':'') + (PERFIS[S.perfil]?.n||'');
+
+/* ── modal genérico ───────────────────────────────────────────── */
+function modal(titulo, corpo, onSave, txtBtn='Salvar', cls='p'){
+  $('mdl').innerHTML = `<h2>${titulo}<button onclick="App.fechar()">✕</button></h2><form id="mf">${corpo}
+    ${onSave?`<div class="row" style="margin-top:6px"><button type="button" class="btn o" onclick="App.fechar()">Cancelar</button><button type="submit" class="btn ${cls}" style="flex:1">${txtBtn}</button></div>`:''}</form>`;
+  $('mbg').classList.add('on');
+  const f = $('mf');
+  f.onsubmit = async e => { e.preventDefault(); if(!onSave) return;
+    const fdx = new FormData(f), v = {};
+    for(const [k,val] of fdx.entries()){ if(k in v){ v[k] = [].concat(v[k], val); } else v[k] = val; }
+    f.querySelectorAll('[data-multi]').forEach(el => { const k=el.dataset.multi; v[k] = [].concat(v[k]??[]).filter(x=>x!==''); });
+    for(const el of f.querySelectorAll('[required]')){ if(!String(v[el.name]??'').trim()){ toast('Preencha os campos obrigatórios'); el.focus(); return; } }
+    try{ loading(true); const r = await onSave(v); if(r!==false) App.fechar(); }
+    catch(err){ console.error(err); toast('Erro ao salvar: '+(err.message||err)); }
+    finally{ loading(false); }
+  };
+}
+const fld = (lb, html, req, hint) => `<div class="f"><label>${lb}${req?' <i>*</i>':''}</label>${html}${hint?`<div class="hint">${hint}</div>`:''}</div>`;
+const inp = (n,v='',o='') => `<input name="${n}" value="${esc(v)}" ${o}>`;
+const sel = (n,opts,v='',o='') => `<select name="${n}" ${o}><option value="">Selecione…</option>${opts.map(x=>{const [val,lb]=Array.isArray(x)?x:[x,x];return `<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(lb)}</option>`;}).join('')}</select>`;
+const txa = (n,v='',o='') => `<textarea name="${n}" ${o}>${esc(v)}</textarea>`;
+const cks = (n,opts,vals=[]) => `<div class="ck" data-multi="${n}">${opts.map(o=>`<label><input type="checkbox" name="${n}" value="${esc(o)}" ${vals.includes(o)?'checked':''}>${esc(o)}</label>`).join('')}</div>`;
+const yn = (n,v) => `<div class="yn"><label><input type="radio" name="${n}" value="sim" ${v==='sim'?'checked':''}>Sim</label><label><input type="radio" name="${n}" value="nao" ${v==='nao'?'checked':''}>Não</label></div>`;
+const pxs = (n,v) => `<select name="${n}">${[1,2,3,4,5].map(i=>`<option ${+v===i?'selected':''}>${i}</option>`).join('')}</select>`;
+
+// bloco de anexos (fotos / vídeos / link) dentro de formulários
+function blocoMidia(){
+  S.pend = [];
+  return fld('Fotos e vídeos do local', `
+    <div class="row">
+      <label class="btn o sm" style="margin:0;text-transform:none;letter-spacing:0">📷 Foto<input type="file" accept="image/*" multiple hidden onchange="App.addFoto(this)"></label>
+      <label class="btn o sm" style="margin:0;text-transform:none;letter-spacing:0">🎥 Vídeo<input type="file" accept="video/*" hidden onchange="App.addVideo(this)"></label>
+      <button type="button" class="btn o sm" onclick="App.addLink()">🔗 Link</button>
+    </div><div class="prev" id="prev"></div>`, false, `Fotos são comprimidas automaticamente. Vídeos: até ${VIDEO_MAX_MB} MB (prefira até 30 s).`);
+}
+function renderPrev(){
+  const p = $('prev'); if(!p) return;
+  p.innerHTML = S.pend.map((it,i)=>`<div>${it.tipo==='foto'?`<img src="${it.data}">`:it.tipo==='video'?'🎥<br>'+esc(it.file.name.slice(0,14)):'🔗 link'}<b onclick="App.rmPend(${i})">✕</b></div>`).join('');
+}
+
+/* ═════════════════ TELAS ═════════════════ */
+function render(){
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===S.view || (S.view==='om' && b.dataset.v==='lista')));
+  $('perfBtn').textContent = S.perfil ? PERFIS[S.perfil].ico+' '+PERFIS[S.perfil].n : 'Perfil';
+  $('exbar').innerHTML = '';
+  if(!S.perfil){ telaPerfil(); return; }
+  if(S.view==='painel') telaPainel();
+  else if(S.view==='om' && S.oms[S.om]) telaOM();
+  else { S.view='lista'; telaLista(); }
+}
+
+function telaPerfil(){
+  $('app').innerHTML = `<div class="card" style="margin-top:20px">
+    <h3>Quem está acessando?</h3>
+    <p class="muted" style="margin-bottom:12px">O perfil define o que você pode editar. Todos podem consultar as OMs, riscos, recursos e mídias.</p>
+    ${fld('Seu nome', `<input id="pnome" value="${esc(S.nome)}" placeholder="Nome e sobrenome">`)}
+    <div class="grid2">${Object.entries(PERFIS).map(([k,p])=>`<button class="btn o" style="padding:16px;flex-direction:column" onclick="App.setPerfil('${k}')"><span style="font-size:24px">${p.ico}</span>${p.n}</button>`).join('')}</div>
+  </div>`;
+}
+
+function filtrarOMs(){
+  let l = ents(S.oms).map(([id,o])=>({...o,id}));
+  const f = S.filtro;
+  if(f==='ativas') l = l.filter(o=>o.status!=='concluida');
+  else if(f!=='todas') l = l.filter(o=>o.status===f);
+  if(S.equipe) l = l.filter(o=>o.equipe===S.equipe);
+  if(S.busca){ const b=S.busca.toLowerCase(); l = l.filter(o=>[o.numero,o.descricao,o.local,o.equipamento,o.encarregado,...arr(o.executantes)].join(' ').toLowerCase().includes(b)); }
+  const ord = {paralisada:0,bloqueada:1,agendada:2,planejada:3,restricao:4,liberada:5,execucao:6,concluida:9};
+  return l.sort((a,b)=>(ord[a.status]??5)-(ord[b.status]??5) || String(a.dataExec||'').localeCompare(String(b.dataExec||'')));
+}
+function stTag(s){ const x=STATUS[s]||STATUS.planejada; return `<span class="st" style="background:${x.bg};color:${x.c}">${x.n}</span>`; }
+
+function telaLista(){
+  const l = filtrarOMs(), all = arr(S.oms);
+  const cnt = k => k==='ativas'? all.filter(o=>o.status!=='concluida').length : k==='todas'? all.length : all.filter(o=>o.status===k).length;
+  const fs = [['ativas','Ativas'],['agendada','Aguard. avaliação'],['liberada','Liberadas'],['restricao','C/ restrição'],['bloqueada','Não liberadas'],['execucao','Em execução'],['paralisada','Paralisadas'],['concluida','Concluídas'],['todas','Todas']];
+  $('app').innerHTML = `
+    <div class="tools">
+      <input placeholder="🔎 Buscar OM, descrição, local, executante…" value="${esc(S.busca)}" oninput="App.busca(this.value)">
+      <select onchange="App.fEquipe(this.value)"><option value="">Todas as equipes</option>${teamList().map(t=>`<option value="${t.id}" ${S.equipe===t.id?'selected':''}>${esc(t.label)}</option>`).join('')}</select>
+      ${podePlan()?`<button class="btn g" onclick="App.novaOM()">＋ Nova OM</button>`:''}
+    </div>
+    <div class="chips">${fs.map(([k,n])=>`<button class="chip ${S.filtro===k?'on':''}" onclick="App.filtro('${k}')">${n} · ${cnt(k)}</button>`).join('')}</div>
+    <div id="lst">${l.length? l.map(cardOM).join('') : `<div class="empty">Nenhuma OM ${S.busca||S.equipe||S.filtro!=='todas'?'neste filtro':'cadastrada'}.${podePlan()?' Toque em <b>＋ Nova OM</b> para começar.':''}</div>`}</div>`;
+}
+function cardOM(o){
+  const x = STATUS[o.status]||STATUS.planejada;
+  const rp = arr(o.recursos).filter(r=>r.status!=='Disponível').length;
+  const mel = arr(o.melhorias).filter(m=>m.status!=='Concluída').length;
+  const t = teamById(o.equipe);
+  return `<div class="om" style="border-left-color:${x.bg==='#f1f5f9'?'#94a3b8':x.bg}" onclick="App.abrir('${o.id}')">
+    <div class="l1"><span class="num">OM ${esc(o.numero)}</span>${o.prioridade==='Alta'?'<span class="tag r">Prioridade alta</span>':''}${stTag(o.status)}</div>
+    <div class="ds">${esc(o.descricao)}</div>
+    <div class="meta"><span>📍 ${esc(o.local||'—')}</span><span>👥 ${esc(t?.label||'—')}</span><span>📅 Exec.: ${fd(o.dataExec)}</span>${o.dataAval&&!o.avaliacao?`<span>🦺 Aval.: ${fdt(o.dataAval)}</span>`:''}${rp?`<span style="color:var(--gold)">⚠ ${rp} recurso(s) pendente(s)</span>`:''}${mel?`<span style="color:var(--purple)">💡 ${mel} melhoria(s)</span>`:''}</div>
+  </div>`;
+}
+
+/* ── detalhe da OM ── */
+function telaOM(){
+  const o = {...S.oms[S.om], id:S.om};
+  const x = STATUS[o.status]||STATUS.planejada;
+  const t = teamById(o.equipe);
+  const tabs = [['ficha','📋 Ficha da atividade'],['plan','🗂️ Planejamento'],['apr','🦺 Avaliação de campo'],['midias','📷 Mídias'],['melhorias','💡 Melhorias'],['feedback','💬 Feedback'],['hist','🕓 Histórico']];
+  const nMel = arr(o.melhorias).filter(m=>m.status!=='Concluída').length, nFb = arr(o.feedbacks).length;
+  const badge = k => k==='melhorias'&&nMel?`<span class="bd">${nMel}</span>`:k==='feedback'&&nFb?`<span class="bd" style="background:var(--blue)">${nFb}</span>`:'';
+  $('app').innerHTML = `
+    <div class="hd">
+      <button class="back" onclick="App.ir('lista')">← Ordens</button>
+      <div class="row"><span class="num">OM ${esc(o.numero)}</span>${stTag(o.status)}</div>
+      <div class="ds">${esc(o.descricao)}</div>
+      <div class="meta"><span>📍 ${esc(o.local||'—')}</span><span>⚙️ ${esc(o.equipamento||'—')}</span><span>👥 ${esc(t?.label||'—')} · ${esc(o.encarregado||'')}</span><span>📅 ${fd(o.dataExec)}</span></div>
+      <div class="flow">${FLOW.map((_,i)=>`<div class="${i<=x.step?'d':''}"></div>`).join('')}</div>
+      <div class="flowl">${FLOW.map(f=>`<span>${f}</span>`).join('')}</div>
+    </div>
+    <div class="tabs">${tabs.map(([k,n])=>`<button class="${S.tab===k?'on':''}" onclick="App.tab('${k}')">${n}${badge(k)}</button>`).join('')}</div>
+    <div id="tabc"></div>`;
+  const fns = {ficha:tabFicha, plan:tabPlan, apr:tabApr, midias:tabMidias, melhorias:tabMelhorias, feedback:tabFeedback, hist:tabHist};
+  $('tabc').innerHTML = (fns[S.tab]||tabFicha)(o);
+  if(S.tab==='midias' || S.tab==='ficha' || S.tab==='feedback') pintarMidias(o);
+  // barra de ações do executante
+  if(o.status!=='concluida'){
+    $('exbar').innerHTML = `<div class="exbar">
+      ${o.status==='paralisada'
+        ? (podeAval()?`<button class="btn ok" onclick="App.retomar()">↺ Retomar atividade</button>`:`<button class="btn o" disabled>⛔ Atividade paralisada</button>`)
+        : `<button class="btn dg" onclick="App.feedback('paralisacao')">⛔ Paralisar</button>`}
+      <button class="btn p" onclick="App.feedback()">💬 Registrar feedback</button>
+    </div>`;
+  }
+}
+
+function blocoAlerta(o){
+  const a = o.avaliacao;
+  if(o.status==='paralisada'){ const ult = arr(o.feedbacks).filter(f=>f.tipo==='paralisacao').sort((a,b)=>b.ts.localeCompare(a.ts))[0];
+    return `<div class="alert r">⛔ <div><b>Atividade paralisada.</b> ${ult?esc(ult.motivo||'')+' — '+esc(ult.texto||''):''}<br><small>Só retomar após liberação da liderança/segurança.</small></div></div>`; }
+  if(!a) return o.dataAval ? `<div class="alert b">🦺 Avaliação de campo agendada para <b>${fdt(o.dataAval)}</b>. Atividade ainda não liberada.</div>` : `<div class="alert y">⏳ Aguardando agendamento da avaliação de campo. Atividade ainda não liberada.</div>`;
+  if(a.parecer==='bloqueada') return `<div class="alert r">🚫 <div><b>NÃO LIBERADA</b> na avaliação de campo. ${esc(a.obs||'')}</div></div>`;
+  if(a.parecer==='restricao') return `<div class="alert y">⚠️ <div><b>Liberada com restrições:</b> ${esc(a.restricoes||a.obs||'ver medidas de controle')}</div></div>`;
+  return `<div class="alert g">✅ Liberada na avaliação de campo de ${fd(a.data)} por ${esc([a.lider,a.seg].filter(Boolean).join(' e '))}.</div>`;
+}
+
+function listaRiscos(o, editar){
+  const rs = ents(o.riscos);
+  if(!rs.length) return `<div class="empty">Nenhum risco mapeado ainda.</div>`;
+  return rs.map(([id,r])=>{ const n0=nivel(r.p,r.s), n1=nivel(r.pr,r.sr);
+    return `<div class="risk" style="border-left-color:${n0.cor||'#cbd5e1'}">
+      <div class="row"><span class="t">${esc(r.perigo)}</span>${r.etapa?`<span class="tag">${esc(r.etapa)}</span>`:''}
+      ${editar?`<span style="margin-left:auto"><button class="btn o xs" onclick="App.risco('${id}')">Editar</button> <button class="btn o xs" onclick="App.rmItem('riscos','${id}','risco')">✕</button></span>`:''}</div>
+      <div class="c">Risco / consequência: ${esc(r.risco||'—')}</div>
+      <b style="font-size:11px;color:var(--ink3);text-transform:uppercase">Medidas de controle</b>
+      <ul>${String(r.medidas||'').split('\n').filter(s=>s.trim()).map(m=>`<li>${esc(m)}</li>`).join('')||'<li>—</li>'}</ul>
+      <div class="lv">Risco inicial <span class="tag ${n0.c}">${n0.n} (${n0.v||'-'})</span> → residual <span class="tag ${n1.c}">${n1.n} (${n1.v||'-'})</span>${r.resp?`<span class="muted">· Resp.: ${esc(r.resp)}</span>`:''}</div>
+    </div>`; }).join('');
+}
+function listaRecursos(o, modo){
+  const ord = t => { const i = TIPOS_RECURSO.indexOf(t); return i<0?99:i; };
+  const rs = ents(o.recursos).sort((a,b)=>ord(a[1].tipo)-ord(b[1].tipo));
+  if(!rs.length) return `<div class="empty">Nenhum recurso listado.</div>`;
+  const cl = s => s==='Disponível'?'gr':s==='Solicitado'?'b':'y';
+  return `<table class="tbl"><tr><th>Recurso</th><th>Qtd</th><th>Status</th>${modo==='conf'?'<th>Conferido em campo</th>':''}${modo==='plan'?'<th></th>':''}</tr>
+    ${rs.map(([id,r])=>`<tr><td><b>${esc(r.item)}</b><br><span class="muted">${esc(r.tipo||'')}${r.origem==='campo'?' · <span class="tag pu">identificado em campo</span>':''}${r.obs?' · '+esc(r.obs):''}</span></td><td>${esc(r.qtd||'')}</td><td><span class="tag ${cl(r.status)}">${esc(r.status||'Pendente')}</span></td>
+    ${modo==='conf'?`<td>${podeAval()?`<select onchange="App.conferir('${id}',this.value)" style="padding:5px;border:1px solid var(--bd);border-radius:6px"><option value="">—</option>${['OK','Não conforme','Faltando'].map(v=>`<option ${r.conf===v?'selected':''}>${v}</option>`).join('')}</select>`:`<span class="tag ${r.conf==='OK'?'gr':r.conf?'r':''}">${esc(r.conf||'—')}</span>`}</td>`:''}
+    ${modo==='plan'?`<td style="white-space:nowrap"><button class="btn o xs" onclick="App.recurso('${id}')">Editar</button> <button class="btn o xs" onclick="App.rmItem('recursos','${id}','recurso')">✕</button></td>`:''}</tr>`).join('')}</table>`;
+}
+function listaProc(o, editar){
+  const ps = ents(o.procedimentos);
+  if(!ps.length) return `<div class="empty">Nenhum procedimento vinculado.</div>`;
+  return ps.map(([id,p])=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--sf2)"><span class="tag ${p.tipo==='Segurança'?'r':'b'}">${esc(p.tipo||'Operacional')}</span><b style="font-size:13px">${esc(p.codigo||'')}</b><span style="font-size:13px">${esc(p.titulo||'')}</span>
+    <span style="margin-left:auto">${p.link?`<a class="btn o xs" href="${esc(p.link)}" target="_blank" rel="noopener">Abrir ↗</a>`:''}${editar?` <button class="btn o xs" onclick="App.rmItem('procedimentos','${id}','procedimento')">✕</button>`:''}</span></div>`).join('');
+}
+
+function tabFicha(o){
+  const a = o.avaliacao||{};
+  const cien = arr(o.ciencia);
+  const jaCiente = S.nome && cien.some(c=>c.nome===S.nome);
+  return `${blocoAlerta(o)}
+  <div class="card"><h3>📌 Dados da OM</h3><div class="kv">
+    <b>Descrição</b><span>${esc(o.descricao)}</span>
+    <b>Local / área</b><span>${esc(o.local||'—')}</span>
+    <b>Equipamento / TAG</b><span>${esc(o.equipamento||'—')}</span>
+    <b>Data de execução</b><span>${fd(o.dataExec)}${o.duracao?' · '+esc(o.duracao):''}</span>
+    <b>Avaliação em campo</b><span>${a.data?'Realizada em '+fd(a.data):o.dataAval?'Agendada: '+fdt(o.dataAval):'Não agendada'}</span>
+    <b>Encarregado</b><span>${esc(o.encarregado||'—')}</span>
+    <b>Executantes</b><span>${arr(o.executantes).map(e=>`<span class="tag">${esc(e)}</span>`).join('')||'—'}</span>
+    ${o.escopo && !o.sap?`<b>Escopo / passos</b><span style="white-space:pre-line">${esc(o.escopo)}</span>`:''}
+  </div></div>
+  ${blocoSap(o)}
+  ${arr(o.seguranca).length?`<div class="card"><h3>🛡️ Requisitos de segurança da OM</h3><ul style="margin-left:18px;font-size:13px;line-height:1.6">${arr(o.seguranca).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+  <div class="card"><h3>⚠️ Riscos mapeados e medidas de controle</h3>${listaRiscos(o,false)}</div>
+  <div class="card"><h3>🧰 Recursos necessários</h3>${listaRecursos(o,'conf')}</div>
+  <div class="card"><h3>🎓 Treinamentos e permissões exigidos</h3>
+    ${!o.avaliacao && (arr(o.sugTrein).length||arr(o.sugPerm).length)?'<p class="muted" style="margin-bottom:6px">Previstos pela OM — confirmados na avaliação de campo:</p>':''}
+    <div style="margin-bottom:6px">${(o.avaliacao?arr(a.treinamentos):arr(o.sugTrein)).map(x=>`<span class="tag b">${esc(x)}</span>`).join('')||'<span class="muted">Treinamentos não definidos</span>'}</div>
+    <div>${(o.avaliacao?arr(a.permissoes):arr(o.sugPerm)).map(x=>`<span class="tag r">${esc(x)}</span>`).join('')||'<span class="muted">Permissões não definidas</span>'}</div></div>
+  <div class="card"><h3>📘 Procedimentos operacional e de segurança</h3>${o.semProcEspecifico?'<div class="alert y">⚠️ A OM informa que não há procedimento específico para esta atividade — os listados são apenas referência.</div>':''}${listaProc(o,false)}</div>
+  ${blocoOps(o)}
+  <div id="pdfF"></div>
+  <div class="card"><h3>📷 Registros do local</h3><div class="media" id="medF"></div></div>
+  <div class="card"><h3>✍️ Ciência da equipe <span class="act">${o.avaliacao && !jaCiente?`<button class="btn ok sm" onclick="App.ciente()">Li e entendi a APR</button>`:''}</span></h3>
+    ${cien.length?cien.map(c=>`<span class="tag gr">✔ ${esc(c.nome)} · ${fd(c.ts)}</span>`).join(''):'<div class="empty">Ninguém registrou ciência ainda.</div>'}</div>
+  ${pode()?`<div class="row"><button class="btn o" onclick="App.imprimir()">🖨️ Imprimir APR</button></div>`:`<div class="row"><button class="btn o" onclick="App.imprimir()">🖨️ Ver APR para impressão</button></div>`}`;
+}
+
+function blocoSap(o){
+  const s = o.sap; if(!s) return '';
+  return `<div class="card"><h3>🏭 Dados SAP da OM</h3><div class="kv">
+    <b>Ordem / Nota</b><span>${esc(s.ordem||o.numero)}${s.nota?' · Nota '+esc(s.nota):''}</span>
+    <b>Loc. instalação</b><span style="word-break:break-all">${esc(s.locInst||'—')}</span>
+    <b>Centro de trabalho</b><span>${esc(s.centro||'—')}</span>
+    <b>Período programado</b><span>${esc(s.inicio||'—')} → ${esc(s.fim||'—')}</span>
+    <b>Hh total</b><span>${esc(s.hhTotal||'—')}</span>
+    ${s.chEquipe?`<b>Ch. equipe resp.</b><span>${esc(s.chEquipe)}</span>`:''}
+    ${s.planejamento?`<b>Planejamento</b><span>${esc(s.planejamento)}</span>`:''}
+    ${s.programacao?`<b>Programação</b><span>${esc(s.programacao)}</span>`:''}
+    ${arr(s.apoios).length?`<b>Apoios</b><span>${arr(s.apoios).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</span>`:''}
+    ${s.breve?`<b>Atividade</b><span style="white-space:pre-line">${esc(s.breve.replace(/\n/g,' '))}</span>`:''}
+    ${s.falha?`<b>Descrição da falha</b><span>${esc(s.falha.replace(/\n/g,' '))}</span>`:''}
+  </div>${s.notaTexto?`<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--blue)">Histórico da nota</summary><pre style="white-space:pre-wrap;font-family:inherit;font-size:12px;margin-top:6px;background:var(--sf2);padding:8px;border-radius:6px">${esc(s.notaTexto)}</pre></details>`:''}</div>`;
+}
+function blocoOps(o){
+  const ops = arr(o.operacoes).sort((a,b)=>String(a.num).localeCompare(b.num));
+  if(!ops.length) return '';
+  return `<div class="card"><h3>🔩 Operações da OM (${ops.length})</h3>${ops.map(op=>`<details style="border-bottom:1px solid var(--sf2);padding:7px 0">
+    <summary style="cursor:pointer;font-size:13px"><b>${esc(op.num)}</b> — ${esc(op.titulo)} <span class="muted">· ${esc(op.qtd||0)} pess. · ${esc(op.duracao||'')} · ${esc(String(op.centro||'').split(' - ')[0])}</span></summary>
+    <div style="white-space:pre-line;font-size:12.5px;margin:6px 0 0 4px;color:var(--ink2)">${esc(op.texto||'Sem descrição detalhada.')}</div>
+    <div class="muted" style="margin-top:4px">${esc(op.centro||'')} · ${esc(op.ini||'')} → ${esc(op.fim||'')}</div></details>`).join('')}</div>`;
+}
+
+function tabPlan(o){
+  const ed = podePlan();
+  return `<div class="card"><h3>🗂️ Dados da OM ${ed?`<span class="act"><button class="btn o sm" onclick="App.editarOM()">Editar</button></span>`:''}</h3><div class="kv">
+    <b>Nº OM</b><span>${esc(o.numero)}</span><b>Prioridade</b><span>${esc(o.prioridade||'Normal')}</span>
+    <b>Equipe</b><span>${esc(teamById(o.equipe)?.label||'—')}</span><b>Criada por</b><span>${esc(o.criadoPor||'—')} · ${fd(o.ts)}</span>
+  </div></div>
+  <div class="card"><h3>📅 Avaliação de campo ${ed||podeAval()?`<span class="act"><button class="btn o sm" onclick="App.agendar()">${o.dataAval?'Reagendar':'Agendar'}</button></span>`:''}</h3>
+    ${o.dataAval?`<div class="kv"><b>Data / hora</b><span>${fdt(o.dataAval)}</span><b>Participantes</b><span>${esc(o.participantesAval||'—')}</span></div>`:'<div class="empty">Ainda não agendada.</div>'}</div>
+  <div class="card"><h3>🧰 Recursos necessários ${ed||podeAval()?`<span class="act"><button class="btn g sm" onclick="App.recurso()">＋ Recurso</button></span>`:''}</h3>${listaRecursos(o, ed||podeAval()?'plan':'')}</div>
+  <div class="card"><h3>📘 Procedimentos ${pode()?`<span class="act"><button class="btn g sm" onclick="App.procedimento()">＋ Procedimento</button></span>`:''}</h3>${listaProc(o,pode())}</div>
+  ${ed?`<div class="card" style="border-color:#fecaca"><h3 style="color:var(--red)">🗑️ Excluir OM</h3><p class="muted" style="margin-bottom:8px">Remove a OM e tudo o que está ligado a ela (recursos, riscos, parecer, feedbacks, melhorias, fotos e vídeos). Não dá para desfazer.</p><button class="btn dg sm" onclick="App.excluirOM()">Excluir esta OM</button></div>`:''}`;
+}
+
+function tabApr(o){
+  const ed = podeAval(), a = o.avaliacao;
+  return `${blocoAlerta(o)}
+  <div class="card"><h3>🧰 Conferência dos recursos x OM ${ed?`<span class="act"><button class="btn o sm" onclick="App.recurso(null,'campo')">＋ Identificado em campo</button></span>`:''}</h3>${listaRecursos(o,'conf')}</div>
+  ${ed && arr(o.perigosSug).length?`<div class="card"><h3>💡 Perigos identificados no texto da OM</h3><p class="muted" style="margin-bottom:8px">Sugestões automáticas a partir da OM — avalie cada uma em campo e ajuste P × S e as medidas.</p>
+    ${arr(o.perigosSug).map((p,i)=>{ const usado = arr(o.riscos).some(r=>r.perigo===p.perigo); return `<div class="row" style="padding:7px 0;border-bottom:1px solid var(--sf2)"><span style="font-size:13px">${usado?'✅':'⚠️'} <b>${esc(p.perigo)}</b><br><span class="muted">${esc(p.risco)}</span></span><span style="margin-left:auto">${usado?'<span class="tag gr">Avaliado</span>':`<button class="btn g xs" onclick="App.risco(null,${i})">＋ Avaliar</button>`}</span></div>`; }).join('')}</div>`:''}
+  <div class="card"><h3>⚠️ Riscos mapeados (APR) ${ed?`<span class="act"><button class="btn g sm" onclick="App.risco()">＋ Risco</button></span>`:''}</h3>
+    <p class="muted" style="margin-bottom:8px">Nível = Probabilidade × Severidade (1–5). Baixo &lt;5 · Moderado 5–9 · Alto 10–14 · Crítico ≥15.</p>${listaRiscos(o,ed)}</div>
+  <div class="card"><h3>🧾 Parecer da avaliação ${ed?`<span class="act"><button class="btn ${a?'o':'p'} sm" onclick="App.parecer()">${a?'Revisar parecer':'Concluir avaliação'}</button></span>`:''}</h3>
+    ${a?`<div class="kv"><b>Data</b><span>${fd(a.data)}</span><b>Liderança</b><span>${esc(a.lider||'—')}</span><b>Segurança</b><span>${esc(a.seg||'—')}</span>
+      <b>Condições do local</b><span style="white-space:pre-line">${esc(a.condicoes||'—')}</span>
+      <b>Treinamentos</b><span>${arr(a.treinamentos).map(x=>`<span class="tag b">${esc(x)}</span>`).join('')||'—'}</span>
+      <b>Permissões</b><span>${arr(a.permissoes).map(x=>`<span class="tag r">${esc(x)}</span>`).join('')||'—'}</span>
+      <b>Parecer</b><span>${stTag(a.parecer)}</span>${a.restricoes?`<b>Restrições</b><span>${esc(a.restricoes)}</span>`:''}<b>Observações</b><span>${esc(a.obs||'—')}</span></div>`
+     :`<div class="empty">${ed?'Registre os riscos, confira os recursos e anexe fotos/vídeos. Depois conclua o parecer.':'Avaliação ainda não concluída pela liderança/segurança.'}</div>`}</div>
+  ${ed?`<div class="row"><button class="btn o" onclick="App.anexar()">📷 Anexar fotos/vídeos da avaliação</button></div>`:''}`;
+}
+
+function tabMidias(){ return `<div class="card"><h3>📷 Fotos e vídeos <span class="act"><button class="btn g sm" onclick="App.anexar()">＋ Anexar</button></span></h3><div class="media" id="medM"></div></div>`; }
+
+function tabMelhorias(o){
+  const ms = ents(o.melhorias).sort((a,b)=>String(b[1].ts).localeCompare(a[1].ts));
+  const cl = s => s==='Concluída'?'gr':s==='Em andamento'?'b':s==='Recusada'?'':'y';
+  return `<div class="card"><h3>💡 Solicitações de melhoria <span class="act"><button class="btn g sm" onclick="App.melhoria()">＋ Solicitar</button></span></h3>
+  ${ms.length?ms.map(([id,m])=>`<div class="fb"><div class="h"><b>${esc(m.titulo)}</b><span class="tag ${cl(m.status)}" style="margin-left:auto">${esc(m.status||'Aberta')}</span></div>
+    <div style="font-size:12.5px;white-space:pre-line">${esc(m.desc||'')}</div>
+    <div class="muted" style="margin-top:5px">Solicitado por ${esc(m.autor||'—')} · ${fd(m.ts)}${m.resp?` · Resp.: <b>${esc(m.resp)}</b>`:''}${m.prazo?` · Prazo: ${fd(m.prazo)}`:''}${m.retorno?`<br>↳ Retorno: ${esc(m.retorno)}`:''}</div>
+    ${pode()?`<div style="margin-top:6px"><button class="btn o xs" onclick="App.tratarMelhoria('${id}')">Tratar</button></div>`:''}</div>`).join(''):'<div class="empty">Nenhuma melhoria solicitada.</div>'}</div>`;
+}
+
+function tabFeedback(o){
+  const fs = ents(o.feedbacks).sort((a,b)=>String(b[1].ts).localeCompare(a[1].ts));
+  const sn = v => v==='sim'?'<span class="tag gr">Sim</span>':v==='nao'?'<span class="tag r">Não</span>':'—';
+  return `<div class="card"><h3>💬 Feedback dos executantes</h3>
+  ${fs.length?fs.map(([id,f])=>{const t=FB_TIPOS[f.tipo]||FB_TIPOS.observacao; return `<div class="fb">
+    <div class="h"><span class="tag ${t.c}">${t.ico} ${t.n}</span><b>${esc(f.autor)}</b><span class="muted" style="margin-left:auto">${fdt(f.ts)}</span></div>
+    ${f.motivo?`<div style="font-size:12.5px"><b>Motivo:</b> ${esc(f.motivo)}</div>`:''}
+    <div style="font-size:13px;white-space:pre-line;margin:3px 0">${esc(f.texto||'')}</div>
+    ${f.tipo!=='inicio'&&(f.recursosOk||f.riscosOk||f.medidasOk)?`<div class="muted">Recursos completos ${sn(f.recursosOk)} · Riscos previstos corresponderam ${sn(f.riscosOk)} · Medidas implantadas ${sn(f.medidasOk)}</div>`:''}
+    <div class="media" style="margin-top:6px" data-fb="${id}"></div></div>`;}).join(''):'<div class="empty">Nenhum feedback registrado. Use o botão <b>Registrar feedback</b> abaixo.</div>'}</div>`;
+}
+
+function tabHist(o){
+  const h = arr(o.hist).sort((a,b)=>String(b.ts).localeCompare(a.ts));
+  return `<div class="card"><h3>🕓 Histórico</h3><div class="tl">${h.map(e=>`<div class="e">${esc(e.txt)}<small>${fdt(e.ts)} · ${esc(e.quem||'')}</small></div>`).join('')||'<div class="empty">Sem registros.</div>'}</div></div>`;
+}
+
+/* mídias: escuta o nó da OM aberta */
+function assinarMidias(id){
+  if(S.unMid){ try{ S.unMid(); }catch(e){} S.unMid=null; }
+  S.midias = {};
+  S.unMid = DB.listen(`${ROOT}/midias/${id}`, v => { S.midias = v||{}; if(S.view==='om') pintarMidias(S.oms[S.om]||{}); });
+}
+function thumb(id,m){
+  const cap = `<div class="cap">${esc(m.legenda||m.origem||'')}<br>${fd(m.ts)}</div><span class="ty">${m.origem==='avaliacao'?'avaliação':m.origem==='feedback'?'feedback':m.tipo}</span>`;
+  if(m.tipo==='pdf') return `<div class="m lk" style="background:#991b1b" onclick="App.abrirPdf('${id}')">📄 PDF da OM<br><small>${esc(m.nome||'')}</small></div>`;
+  if(m.tipo==='link') return `<a class="m lk" href="${esc(m.url)}" target="_blank" rel="noopener">🔗 Vídeo/arquivo externo<br><small>${esc(m.legenda||'')}</small></a>`;
+  if(m.tipo==='video') return `<div class="m" onclick="App.ver('${id}')"><video src="${esc(m.url||m.data)}" muted preload="metadata"></video>${cap}</div>`;
+  return `<div class="m" onclick="App.ver('${id}')"><img src="${m.data||m.url}" loading="lazy">${cap}</div>`;
+}
+function pintarMidias(){
+  const ms = ents(S.midias).sort((a,b)=>String(b[1].ts).localeCompare(a[1].ts));
+  const vazio = '<div class="empty" style="grid-column:1/-1">Nenhuma foto ou vídeo.</div>';
+  const g = (el, l) => { if(el) el.innerHTML = l.length ? l.map(([i,m])=>thumb(i,m)).join('') : vazio; };
+  g($('medM'), ms); g($('medF'), ms.filter(([,m])=>m.tipo!=='pdf'));
+  const pdfs = ms.filter(([,m])=>m.tipo==='pdf');
+  if($('pdfF')) $('pdfF').innerHTML = pdfs.length ? `<div class="row" style="margin-bottom:12px">${pdfs.map(([i,m])=>`<button class="btn dg" onclick="App.abrirPdf('${i}')">📄 Abrir PDF da OM${pdfs.length>1?' · '+esc(m.nome||''):''}</button>`).join('')}</div>` : '';
+  document.querySelectorAll('[data-fb]').forEach(el => { const fid = el.dataset.fb; const l = ms.filter(([,m])=>m.fbId===fid); el.innerHTML = l.map(([i,m])=>thumb(i,m)).join(''); });
+}
+
+/* ── painel ── */
+function telaPainel(){
+  const l = arr(S.oms);
+  const by = k => l.filter(o=>o.status===k).length;
+  const fbs = l.flatMap(o=>arr(o.feedbacks).map(f=>({...f, om:o.numero})));
+  const par = fbs.filter(f=>f.tipo==='paralisacao').sort((a,b)=>b.ts.localeCompare(a.ts));
+  const mot = {}; par.forEach(p=>mot[p.motivo||'Outro']=(mot[p.motivo||'Outro']||0)+1);
+  const mel = l.flatMap(o=>arr(o.melhorias)).filter(m=>m.status!=='Concluída' && m.status!=='Recusada').length;
+  const rp = l.filter(o=>o.status!=='concluida').flatMap(o=>arr(o.recursos)).filter(r=>r.status!=='Disponível').length;
+  const riscosAltos = l.filter(o=>o.status!=='concluida').flatMap(o=>arr(o.riscos)).filter(r=>nivel(r.pr||r.p, r.sr||r.s).v>=10).length;
+  const fbNeg = fbs.filter(f=>f.riscosOk==='nao').length;
+  const mx = Math.max(1,...Object.keys(STATUS).map(by));
+  const mxm = Math.max(1,...Object.values(mot));
+  $('app').innerHTML = `
+  <div class="kpis">
+    <div class="kpi"><div class="v">${l.length}</div><div class="l">OMs cadastradas</div></div>
+    <div class="kpi"><div class="v" style="color:#0369a1">${by('agendada')+by('planejada')}</div><div class="l">Aguardando avaliação</div></div>
+    <div class="kpi"><div class="v" style="color:var(--green-md)">${by('liberada')+by('restricao')+by('execucao')}</div><div class="l">Liberadas / em execução</div></div>
+    <div class="kpi"><div class="v" style="color:var(--red-md)">${by('paralisada')}</div><div class="l">Paralisadas agora</div></div>
+    <div class="kpi"><div class="v" style="color:var(--gold)">${rp}</div><div class="l">Recursos pendentes</div></div>
+    <div class="kpi"><div class="v" style="color:var(--purple)">${mel}</div><div class="l">Melhorias abertas</div></div>
+    <div class="kpi"><div class="v" style="color:var(--red)">${riscosAltos}</div><div class="l">Riscos residuais altos</div></div>
+    <div class="kpi"><div class="v">${fbNeg}</div><div class="l">Feedbacks: risco não previsto</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>OMs por status</h3>${Object.entries(STATUS).map(([k,s])=>`<div class="bar"><span class="lb">${s.n}</span><div class="tr"><div class="fl" style="width:${by(k)/mx*100}%;background:${s.bg==='#f1f5f9'?'#94a3b8':s.bg==='#fef3c7'?'#f59e0b':s.bg==='#e0f2fe'?'#0891b2':s.bg==='#d1fae5'?'#10b981':s.bg==='#ede9fe'?'#7c3aed':s.bg}"></div></div><span class="n">${by(k)}</span></div>`).join('')}</div>
+    <div class="card"><h3>Motivos de paralisação</h3>${Object.keys(mot).length?Object.entries(mot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar"><span class="lb">${esc(k)}</span><div class="tr"><div class="fl" style="width:${v/mxm*100}%;background:#dc2626"></div></div><span class="n">${v}</span></div>`).join(''):'<div class="empty">Nenhuma paralisação registrada.</div>'}</div>
+  </div>
+  <div class="card"><h3>Últimos feedbacks</h3>${fbs.sort((a,b)=>b.ts.localeCompare(a.ts)).slice(0,8).map(f=>{const t=FB_TIPOS[f.tipo]||FB_TIPOS.observacao;return `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--sf2);font-size:12.5px"><span class="tag ${t.c}">${t.ico} ${t.n}</span><b>OM ${esc(f.om)}</b><span>${esc(f.autor)}</span><span class="muted" style="margin-left:auto">${fdt(f.ts)}</span></div>`;}).join('')||'<div class="empty">Sem feedbacks.</div>'}</div>`;
+}
+
+/* ═════════════════ AÇÕES ═════════════════ */
+const App = window.App = {
+  ir(v){ S.view=v; if(v!=='om' && S.unMid){ S.unMid(); S.unMid=null; } render(); scrollTo(0,0); },
+  abrir(id){ S.om=id; S.view='om'; S.tab= S.perfil==='exec'?'ficha':(S.perfil==='plan'?'plan':(podeAval()?'apr':'ficha')); assinarMidias(id); render(); scrollTo(0,0); },
+  tab(k){ S.tab=k; render(); },
+  busca(v){ S.busca=v; const p=document.activeElement; telaLista(); const i=document.querySelector('.tools input'); i.focus(); i.setSelectionRange(v.length,v.length); },
+  filtro(k){ S.filtro=k; render(); },
+  fEquipe(v){ S.equipe=v; render(); },
+  fechar(){ $('mbg').classList.remove('on'); S.pend=[]; render(); },
+  fecharView(){ $('view').classList.remove('on'); $('viewc').innerHTML=''; },
+  ver(id){ const m=S.midias[id]; if(!m) return;
+    $('viewc').innerHTML = (m.tipo==='video'?`<video src="${esc(m.url||m.data)}" controls autoplay playsinline></video>`:`<img src="${m.data||m.url}">`)+`<p>${esc(m.legenda||'')} · ${esc(m.autor||'')} · ${fdt(m.ts)}</p>`;
+    $('view').classList.add('on'); },
+
+  /* perfil */
+  trocarPerfil(){ S.perfil=null; render(); },
+  setPerfil(k){
+    const nome = ($('pnome')?.value||'').trim();
+    if(!nome){ toast('Informe seu nome'); $('pnome')?.focus(); return; }
+    if(k!=='exec' && PIN_EDICAO){ const p = prompt('PIN de edição:'); if(p!==PIN_EDICAO){ toast('PIN incorreto'); return; } }
+    S.perfil=k; S.nome=nome;
+    try{ localStorage.setItem('apr_perfil',k); localStorage.setItem('apr_nome',nome); }catch(e){}
+    render();
+  },
+
+  /* OM */
+  novaOM(){ App.editarOM(true); },
+  editarOM(novo){
+    const o = novo ? {} : S.oms[S.om];
+    const ts = teamList();
+    S.pdfPend = null; S.pdfDados = null;
+    modal(novo?'Nova OM':'Editar OM', `
+      <div class="alert b" style="flex-direction:column;gap:6px">
+        <div>📄 <b>${novo?'Cadastrar a partir do PDF da OM':'Anexar/reimportar PDF da OM'}</b> — os campos são preenchidos automaticamente para você conferir.</div>
+        <label class="btn p sm" style="align-self:flex-start;margin:0;text-transform:none;letter-spacing:0">Selecionar PDF<input type="file" accept="application/pdf,.pdf" hidden onchange="App.lerPdf(this)"></label>
+        <div id="pdfSt" style="font-weight:500;font-size:12px"></div>
+      </div>
+      <div class="grid2">${fld('Nº da OM', inp('numero',o.numero,'required inputmode="numeric"'), true)}${fld('Prioridade', sel('prioridade',['Normal','Alta','Baixa'],o.prioridade||'Normal'))}</div>
+      ${fld('Descrição da atividade', inp('descricao',o.descricao,'required'), true)}
+      <div class="grid2">${fld('Local / área', inp('local',o.local,'required'), true)}${fld('Equipamento / TAG', inp('equipamento',o.equipamento))}</div>
+      <div class="grid2">${fld('Equipe', sel('equipe', ts.map(t=>[t.id,t.label]), o.equipe, 'required onchange="App.trocaEquipe(this.value)"'), true)}${fld('Encarregado', inp('encarregado',o.encarregado,'id="fEnc"'))}</div>
+      <div class="grid2">${fld('Data de execução', `<input type="date" name="dataExec" value="${esc(o.dataExec||'')}" required>`, true)}${fld('Duração prevista', inp('duracao',o.duracao,'placeholder="ex.: 4 h, 2 turnos"'))}</div>
+      ${fld('Executantes', `<div id="fExec">${blocoExec(o.equipe, arr(o.executantes))}</div>`, false, 'Marque quem vai executar. Pode incluir nomes de fora da equipe.')}
+      ${fld('Escopo / passo a passo', txa('escopo',o.escopo,'placeholder="Etapas principais da atividade"'))}
+    `, async v => {
+      const exec = [].concat(v.exec||[]).concat(String(v.execExtra||'').split(',').map(s=>s.trim())).filter(Boolean);
+      const dados = { numero:v.numero.trim(), descricao:v.descricao.trim(), local:v.local, equipamento:v.equipamento, equipe:v.equipe, encarregado:v.encarregado, dataExec:v.dataExec, duracao:v.duracao, prioridade:v.prioridade, escopo:v.escopo, executantes:[...new Set(exec)] };
+      if(novo){
+        if(arr(S.oms).some(x=>x.numero===dados.numero && x.status!=='concluida')){ toast('Já existe uma OM ativa com esse número'); return false; }
+        const id = nid('O');
+        await DB.set(omPath(id), aplicarPdf({...dados, status:'planejada', criadoPor:quemSou(), ts:now()}, S.pdfDados));
+        if(S.pdfDados) await hist(id, resumoImport(S.pdfDados));
+        await hist(id, `OM ${dados.numero} cadastrada`);
+        S.om=id; S.view='om'; S.tab='plan'; assinarMidias(id);
+        if(S.pdfPend){ await enviarMidias(id, [{tipo:'pdf', file:S.pdfPend}], 'planejamento', quemSou(), 'PDF da OM'); await hist(id, 'PDF da OM anexado'); }
+        toast('OM criada. Agora inclua os recursos e agende a avaliação.');
+      } else {
+        const atual = S.oms[S.om];
+        await DB.set(omPath(S.om), aplicarPdf({...atual, ...dados}, S.pdfDados));
+        if(S.pdfDados) await hist(S.om, resumoImport(S.pdfDados)+' (itens da OM substituídos; itens manuais mantidos)');
+        await hist(S.om, 'Dados da OM atualizados');
+        if(S.pdfPend){ await enviarMidias(S.om, [{tipo:'pdf', file:S.pdfPend}], 'planejamento', quemSou(), 'PDF da OM'); await hist(S.om, 'PDF da OM anexado'); }
+        toast('OM atualizada');
+      }
+    });
+  },
+  async lerPdf(inp){
+    const f = inp.files[0]; inp.value=''; if(!f) return;
+    const st = $('pdfSt'); S.pdfPend = f; st.textContent = 'Lendo '+f.name+'…';
+    try{
+      const txt = await extrairTextoPdf(f);
+      if(txt.replace(/\s/g,'').length < 20){ st.innerHTML = '⚠️ Este PDF parece ser imagem (escaneado) — não há texto para ler. Preencha os campos manualmente; o PDF será anexado à OM.'; return; }
+      const d = parseOM(txt), mf = $('mf'), n = [];
+      S.pdfDados = d.sap ? d : null;
+      const put = (k,v) => { const el = mf.querySelector(`[name="${k}"]`); if(el && v){ el.value = v; el.style.background = '#fef3c7'; n.push(k); } };
+      put('numero', d.numero); put('descricao', d.descricao); put('local', d.local); put('equipamento', d.equipamento);
+      put('dataExec', d.dataExec); put('duracao', d.duracao); put('prioridade', d.prioridade); put('escopo', d.escopo);
+      if(d.equipe){ const t = teamList().find(t=>norm(d.equipe).includes(norm(t.label))); if(t){ put('equipe', t.id); App.trocaEquipe(t.id); } }
+      let resumo = '';
+      if(d.sap){
+        // executantes do SAP (nomes truncados) → nomes completos do ESCUDO
+        const hits = d.executantesSap.map(casarNome);
+        const nomes = d.executantesSap.map((nm,i)=>hits[i]?.m || nm);
+        const cont = {}; hits.forEach(h=>{ if(h) cont[h.t]=(cont[h.t]||0)+1; });
+        const eqId = Object.entries(cont).sort((a,b)=>b[1]-a[1])[0]?.[0];
+        if(eqId) put('equipe', eqId);
+        $('fExec').innerHTML = blocoExec(eqId||mf.querySelector('[name=equipe]').value, nomes);
+        if(d.sap.chEquipe) put('encarregado', casarNome(d.sap.chEquipe)?.m || d.sap.chEquipe);
+        const c = t => d.recursos.filter(r=>r.tipo===t).length;
+        resumo = `<div style="margin-top:6px;background:#fff;border-radius:6px;padding:8px;line-height:1.7">
+          <b>Será importado junto com a OM:</b><br>
+          🧰 ${d.recursos.length} recursos — ${c('Ferramenta')} ferramentas · ${c('Material / Peça')} materiais · ${c('Içamento / Guindaste')+c('Mobilização / Logística')} mobilizações · ${c('GRPM (dispositivo)')} GRPM<br>
+          📘 ${d.procedimentos.length} procedimentos ${d.semProcEspecifico?'<span class="tag y">sem procedimento específico</span>':''}<br>
+          🛡️ ${d.seguranca.length} requisitos de segurança · ⚠️ ${d.perigos.length} perigos sugeridos para a APR<br>
+          🔩 ${d.operacoes.length} operações · ${esc(d.sap.hhTotal)} Hh · 👷 ${nomes.length} executantes${d.sap.chEquipe?' + ch. equipe':''}</div>`;
+      }
+      st.innerHTML = `✅ ${n.length} campo(s) preenchido(s) — <b>confira os destacados em amarelo</b>. O PDF será anexado à OM ao salvar.${resumo}
+        <details style="margin-top:4px"><summary style="cursor:pointer">Ver texto extraído do PDF</summary><pre style="white-space:pre-wrap;font-size:10.5px;max-height:180px;overflow:auto;background:#fff;padding:6px;border-radius:6px;margin-top:4px">${esc(txt.slice(0,6000))}</pre></details>`;
+    }catch(e){ console.error(e); st.textContent = '⚠️ Não consegui ler o PDF ('+(e.message||e)+'). Preencha manualmente; o arquivo será anexado.'; }
+  },
+  abrirPdf(id){
+    const m = S.midias[id]; if(!m) return;
+    if(m.url){ window.open(m.url, '_blank'); return; }
+    const b64 = m.data.split(',')[1], bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u8], {type:'application/pdf'}));
+    if(!window.open(url, '_blank')){ const a=document.createElement('a'); a.href=url; a.download=m.nome||'OM.pdf'; a.click(); }
+  },
+  trocaEquipe(id){ const t=teamById(id); if(t){ const e=document.getElementById('fEnc'); if(e && !e.value) e.value=t.enc; } $('fExec').innerHTML = blocoExec(id, []); },
+
+  excluirOM(){
+    const o = S.oms[S.om]; if(!o || !podePlan()) return;
+    const nFb = arr(o.feedbacks).length, nMid = Object.keys(S.midias||{}).length;
+    modal('Excluir OM', `
+      <div class="alert r">🗑️ <div>Você vai excluir a <b>OM ${esc(o.numero)}</b> — ${esc(o.descricao)}.<br>
+      Serão apagados também ${arr(o.recursos).length} recurso(s), ${arr(o.riscos).length} risco(s), ${nFb} feedback(s), ${arr(o.melhorias).length} melhoria(s) e ${nMid} foto(s)/vídeo(s)/PDF.<br><b>Não dá para desfazer.</b></div></div>
+      ${nFb||o.avaliacao?'<div class="alert y">⚠️ Esta OM já tem avaliação de campo ou feedback registrado. Se ela só foi cancelada, considere mantê-la para histórico.</div>':''}
+      ${fld('Digite o número da OM para confirmar', `<input name="conf" required autocomplete="off" inputmode="numeric" placeholder="${esc(o.numero)}">`, true)}
+    `, async v => {
+      if(String(v.conf).trim() !== String(o.numero).trim()){ toast('Número não confere — OM não excluída'); return false; }
+      const id = S.om;
+      if(S.unMid){ try{ S.unMid(); }catch(e){} S.unMid = null; }
+      await DB.set(`${ROOT}/midias/${id}`, null);
+      await DB.set(omPath(id), null);
+      S.om = null; S.view = 'lista';
+      toast(`OM ${o.numero} excluída`);
+    }, 'Excluir definitivamente', 'dg');
+  },
+  agendar(){
+    const o = S.oms[S.om];
+    modal('Agendar avaliação de campo', `
+      ${fld('Data e hora', `<input type="datetime-local" name="dataAval" value="${esc(o.dataAval||'')}" required>`, true)}
+      ${fld('Participantes (liderança e segurança)', inp('participantesAval', o.participantesAval, 'placeholder="ex.: Encarregado, Técnico de Segurança"'))}
+    `, async v => {
+      await DB.set(`${omPath(S.om)}/dataAval`, v.dataAval);
+      await DB.set(`${omPath(S.om)}/participantesAval`, v.participantesAval||'');
+      if(o.status==='planejada') await DB.set(`${omPath(S.om)}/status`, 'agendada');
+      await hist(S.om, `Avaliação de campo agendada para ${fdt(v.dataAval)}`);
+      toast('Avaliação agendada');
+    });
+  },
+
+  recurso(id, origem){
+    const r = id ? S.oms[S.om].recursos[id] : {};
+    modal(id?'Editar recurso':(origem==='campo'?'Recurso identificado em campo':'Novo recurso'), `
+      ${fld('Recurso', inp('item',r.item,'required placeholder="ex.: Talha 2 t, cinto paraquedista, andaime 6 m"'), true)}
+      <div class="grid2">${fld('Tipo', sel('tipo',TIPOS_RECURSO,r.tipo))}${fld('Quantidade', inp('qtd',r.qtd))}</div>
+      ${fld('Status', sel('status',['Pendente','Solicitado','Disponível'],r.status||(origem==='campo'?'Pendente':'Pendente'),'required'), true)}
+      ${fld('Observação', inp('obs',r.obs))}
+    `, async v => {
+      const rid = id || nid('R');
+      await DB.set(`${omPath(S.om)}/recursos/${rid}`, {...r, item:v.item, tipo:v.tipo, qtd:v.qtd, status:v.status, obs:v.obs, origem:r.origem||origem||'plan', ts:r.ts||now()});
+      await hist(S.om, `${id?'Recurso atualizado':'Recurso incluído'}: ${v.item} (${v.status})${origem==='campo'?' — identificado em campo':''}`);
+    });
+  },
+  async conferir(id, val){ const r=S.oms[S.om].recursos[id]; await DB.set(`${omPath(S.om)}/recursos/${id}/conf`, val||null); await hist(S.om, `Conferência em campo: ${r.item} → ${val||'—'}`); },
+  async rmItem(k, id, nome){ if(!confirm('Remover este '+nome+'?')) return; const it=S.oms[S.om][k]?.[id]; await DB.set(`${omPath(S.om)}/${k}/${id}`, null); await hist(S.om, `Removido ${nome}: ${it?.item||it?.perigo||it?.titulo||it?.codigo||''}`); },
+
+  procedimento(){
+    modal('Vincular procedimento', `
+      <div class="grid2">${fld('Tipo', sel('tipo',['Operacional','Segurança'],'Operacional','required'), true)}${fld('Código', inp('codigo','', 'placeholder="ex.: PRO-0123"'))}</div>
+      ${fld('Título', inp('titulo','','required'), true)}
+      ${fld('Link (opcional)', inp('link','','type="url" placeholder="https://…"'), false, 'Pode ser o link do Manual SST / VISEL POP / documento no Drive.')}
+    `, async v => { await DB.set(`${omPath(S.om)}/procedimentos/${nid('P')}`, {...v, ts:now()}); await hist(S.om, `Procedimento vinculado: ${v.codigo||''} ${v.titulo}`); });
+  },
+
+  risco(id, sug){
+    const r = id ? S.oms[S.om].riscos[id] : (sug!=null ? {...arr(S.oms[S.om].perigosSug)[sug], p:3, s:4, pr:2, sr:4} : {});
+    modal(id?'Editar risco':'Mapear risco', `
+      ${fld('Etapa da atividade', inp('etapa',r.etapa,'placeholder="ex.: Desmontagem, Içamento, Teste"'))}
+      ${fld('Perigo', `<input name="perigo" list="dlPer" value="${esc(r.perigo||'')}" required placeholder="Escolha ou digite"><datalist id="dlPer">${PERIGOS.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>`, true)}
+      ${fld('Risco / consequência', inp('risco',r.risco,'placeholder="ex.: Queda, prensamento, choque elétrico"'))}
+      <div class="mx">${fld('Probabilidade (1–5)', pxs('p',r.p||3))}${fld('Severidade (1–5)', pxs('s',r.s||3))}</div>
+      ${fld('Medidas de controle', txa('medidas',r.medidas,'required placeholder="Uma medida por linha"'), true)}
+      ${fld('Responsável pelas medidas', inp('resp',r.resp))}
+      <div class="mx">${fld('Prob. residual', pxs('pr',r.pr||2))}${fld('Sev. residual', pxs('sr',r.sr||r.s||3))}</div>
+    `, async v => {
+      const rid = id || nid('K');
+      await DB.set(`${omPath(S.om)}/riscos/${rid}`, {...v, p:+v.p, s:+v.s, pr:+v.pr, sr:+v.sr, autor:quemSou(), ts:r.ts||now()});
+      await hist(S.om, `${id?'Risco revisado':'Risco mapeado'}: ${v.perigo} (${nivel(v.p,v.s).n} → ${nivel(v.pr,v.sr).n})`);
+    });
+  },
+
+  parecer(){
+    const o = S.oms[S.om], a = o.avaliacao||{};
+    if(!ents(o.riscos).length && !confirm('Nenhum risco foi mapeado. Concluir mesmo assim?')) return;
+    const pend = arr(o.recursos).filter(r=>r.status!=='Disponível' || (r.conf && r.conf!=='OK'));
+    modal('Parecer da avaliação de campo', `
+      ${pend.length?`<div class="alert y">⚠️ ${pend.length} recurso(s) pendente(s) ou não conforme(s): ${pend.map(r=>esc(r.item)).join(', ')}</div>`:''}
+      <div class="grid2">${fld('Data da avaliação', `<input type="date" name="data" value="${esc(a.data||hoje())}" required>`, true)}<div></div></div>
+      <div class="grid2">${fld('Liderança (nome)', inp('lider', a.lider || (S.perfil==='lid'?S.nome:''), 'required'), true)}${fld('Segurança (nome)', inp('seg', a.seg || (S.perfil==='seg'?S.nome:''), 'required'), true)}</div>
+      ${fld('Condições do local', txa('condicoes', a.condicoes, 'placeholder="Acesso, iluminação, interferências, clima, isolamento…"'))}
+      ${fld('Treinamentos exigidos', cks('treinamentos', TREINAMENTOS, a.data?arr(a.treinamentos):arr(o.sugTrein)), false, a.data?'':(arr(o.sugTrein).length?'Pré-marcados a partir da OM — confirme.':''))}
+      ${fld('Permissões / liberações', cks('permissoes', PERMISSOES, a.data?arr(a.permissoes):arr(o.sugPerm)))}
+      ${fld('Parecer', sel('parecer', [['liberada','✅ Liberada'],['restricao','⚠️ Liberada com restrições'],['bloqueada','🚫 Não liberada']], a.parecer, 'required'), true)}
+      ${fld('Restrições (se houver)', inp('restricoes', a.restricoes))}
+      ${fld('Observações', txa('obs', a.obs))}
+    `, async v => {
+      const av = { data:v.data, lider:v.lider, seg:v.seg, condicoes:v.condicoes, treinamentos:v.treinamentos||[], permissoes:v.permissoes||[], parecer:v.parecer, restricoes:v.restricoes, obs:v.obs, autor:quemSou(), ts:now() };
+      await DB.set(`${omPath(S.om)}/avaliacao`, av);
+      if(!['execucao','paralisada','concluida'].includes(o.status) || v.parecer==='bloqueada') await DB.set(`${omPath(S.om)}/status`, v.parecer);
+      await hist(S.om, `Avaliação de campo concluída — ${STATUS[v.parecer].n}`);
+      S.tab='ficha'; toast('Parecer registrado — executantes já podem consultar');
+    }, 'Registrar parecer', 'ok');
+  },
+
+  anexar(){
+    modal('Anexar fotos/vídeos', `${blocoMidia()}${fld('Legenda', inp('legenda','','placeholder="ex.: Acesso ao ponto de bloqueio"'))}`, async v => {
+      if(!S.pend.length){ toast('Adicione ao menos uma foto, vídeo ou link'); return false; }
+      const origem = podeAval() ? 'avaliacao' : (S.perfil==='exec'?'feedback':'planejamento');
+      const n = await enviarMidias(S.om, S.pend, origem, quemSou(), v.legenda);
+      await hist(S.om, `${n} mídia(s) anexada(s)`); toast(`${n} mídia(s) enviada(s)`);
+    }, 'Enviar');
+  },
+  async addFoto(inp){ for(const f of inp.files){ try{ S.pend.push({tipo:'foto', data: await comprimir(f)}); }catch(e){ toast('Não foi possível ler a foto'); } } inp.value=''; renderPrev(); },
+  addVideo(inp){ const f=inp.files[0]; inp.value=''; if(!f) return; if(f.size>VIDEO_MAX_MB*1048576){ toast(`Vídeo acima de ${VIDEO_MAX_MB} MB — grave um trecho menor`); return; } S.pend.push({tipo:'video', file:f}); renderPrev(); },
+  addLink(){ const u=prompt('Cole o link do vídeo/arquivo (Drive, OneDrive, YouTube…):'); if(u && /^https?:\/\//.test(u.trim())){ S.pend.push({tipo:'link', url:u.trim()}); renderPrev(); } else if(u) toast('Link inválido'); },
+  rmPend(i){ S.pend.splice(i,1); renderPrev(); },
+
+  melhoria(){
+    modal('Solicitar melhoria', `
+      ${fld('O que precisa melhorar?', inp('titulo','','required placeholder="ex.: Instalar ponto de ancoragem fixo"'), true)}
+      ${fld('Detalhes', txa('desc','','placeholder="Onde, por quê, qual o risco envolvido"'))}
+      ${fld('Categoria', sel('cat',['Segurança','Recurso / ferramenta','Procedimento','Acesso / estrutura','Planejamento','Outro'],''))}
+      ${blocoMidia()}
+    `, async v => {
+      const id = nid('I');
+      await DB.set(`${omPath(S.om)}/melhorias/${id}`, {titulo:v.titulo, desc:v.desc, cat:v.cat, status:'Aberta', autor:quemSou(), ts:now()});
+      if(S.pend.length) await enviarMidias(S.om, S.pend, 'melhoria', quemSou(), 'Melhoria: '+v.titulo);
+      await hist(S.om, `Melhoria solicitada: ${v.titulo}`); toast('Melhoria registrada');
+    }, 'Enviar solicitação');
+  },
+  tratarMelhoria(id){
+    const m = S.oms[S.om].melhorias[id];
+    modal('Tratar melhoria', `<p style="margin-bottom:10px;font-weight:700">${esc(m.titulo)}</p>
+      ${fld('Status', sel('status',['Aberta','Em andamento','Concluída','Recusada'],m.status,'required'), true)}
+      <div class="grid2">${fld('Responsável', inp('resp',m.resp))}${fld('Prazo', `<input type="date" name="prazo" value="${esc(m.prazo||'')}">`)}</div>
+      ${fld('Retorno ao solicitante', txa('retorno',m.retorno))}
+    `, async v => { await DB.set(`${omPath(S.om)}/melhorias/${id}`, {...m, ...v}); await hist(S.om, `Melhoria "${m.titulo}" → ${v.status}`); });
+  },
+
+  feedback(tipo){
+    const o = S.oms[S.om];
+    const execs = [...new Set([...arr(o.executantes), ...(teamById(o.equipe)?.members||[])])];
+    const tp = tipo || (o.status==='liberada'||o.status==='restricao' ? 'inicio' : 'observacao');
+    modal(tipo==='paralisacao'?'⛔ Paralisar atividade':'Registrar feedback', `
+      ${tipo==='paralisacao'?`<div class="alert r">Use quando houver condição insegura ou impedimento. A OM fica <b>paralisada</b> até a liderança/segurança liberar a retomada.</div>`:''}
+      ${fld('Seu nome', `<input name="autor" list="dlEx" value="${esc(S.nome)}" required><datalist id="dlEx">${execs.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`, true)}
+      ${tipo==='paralisacao'?`<input type="hidden" name="tipo" value="paralisacao">`:fld('Tipo de registro', sel('tipo', Object.entries(FB_TIPOS).filter(([k])=>k!=='paralisacao').map(([k,t])=>[k,t.ico+' '+t.n]), tp, 'required onchange="App.fbTipo(this.value)"'), true)}
+      ${tipo==='paralisacao'?fld('Motivo', sel('motivo', MOTIVOS_PARALISACAO, '', 'required'), true):''}
+      ${fld(tipo==='paralisacao'?'O que aconteceu?':'Comentário', txa('texto','', tipo==='paralisacao'?'required':''), tipo==='paralisacao')}
+      <div id="fbQ" style="${tp==='inicio'&&tipo!=='paralisacao'?'display:none':''}">
+        ${fld('Os recursos previstos estavam completos?', yn('recursosOk'))}
+        ${fld('Os riscos da APR corresponderam ao que foi encontrado?', yn('riscosOk'))}
+        ${fld('As medidas de controle foram implantadas?', yn('medidasOk'))}
+      </div>
+      ${blocoMidia()}
+    `, async v => {
+      if(v.tipo==='inicio' && !['liberada','restricao','execucao'].includes(o.status)){ toast('Esta OM ainda não foi liberada na avaliação de campo — não inicie a atividade.'); return false; }
+      const id = nid('F');
+      const fb = { tipo:v.tipo, autor:v.autor, motivo:v.motivo||'', texto:v.texto||'', recursosOk:v.recursosOk||'', riscosOk:v.riscosOk||'', medidasOk:v.medidasOk||'', ts:now() };
+      await DB.set(`${omPath(S.om)}/feedbacks/${id}`, fb);
+      if(S.pend.length) await enviarMidias(S.om, [...S.pend], 'feedback', v.autor, FB_TIPOS[v.tipo].n, {fbId:id});
+      const novo = v.tipo==='paralisacao'?'paralisada': v.tipo==='conclusao'?'concluida': v.tipo==='inicio'?'execucao': null;
+      if(novo) await DB.set(`${omPath(S.om)}/status`, novo);
+      await hist(S.om, `${FB_TIPOS[v.tipo].ico} ${FB_TIPOS[v.tipo].n} registrado por ${v.autor}${v.motivo?' — '+v.motivo:''}`);
+      if(!S.nome){ S.nome=v.autor; try{localStorage.setItem('apr_nome',v.autor);}catch(e){} }
+      S.tab='feedback';
+      toast(v.tipo==='paralisacao'?'Atividade PARALISADA — liderança e segurança verão no painel':'Feedback registrado. Obrigado!');
+    }, tipo==='paralisacao'?'Paralisar atividade':'Enviar feedback', tipo==='paralisacao'?'dg':'p');
+  },
+  fbTipo(v){ const q=$('fbQ'); if(q) q.style.display = v==='inicio'?'none':''; },
+
+  retomar(){
+    modal('Retomar atividade', `
+      ${fld('Ação tomada para retomada', txa('acao','','required placeholder="O que foi corrigido / verificado"'), true)}
+      ${fld('Liberado por', inp('por', S.nome, 'required'), true)}
+    `, async v => {
+      await DB.set(`${omPath(S.om)}/status`, 'execucao');
+      await hist(S.om, `↺ Atividade retomada por ${v.por}: ${v.acao}`);
+      toast('Atividade retomada');
+    }, 'Liberar retomada', 'ok');
+  },
+
+  async ciente(){
+    const nome = S.nome || prompt('Seu nome:'); if(!nome) return;
+    await DB.set(`${omPath(S.om)}/ciencia/${nid('C')}`, {nome, ts:now()});
+    await hist(S.om, `${nome} registrou ciência da APR`); toast('Ciência registrada');
+  },
+
+  imprimir(){
+    const o = S.oms[S.om], a = o.avaliacao||{}, t = teamById(o.equipe);
+    const fotos = ents(S.midias).filter(([,m])=>m.tipo==='foto').slice(0,6);
+    const w = window.open('', '_blank'); if(!w){ toast('Permita pop-ups para imprimir'); return; }
+    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>APR — OM ${esc(o.numero)}</title><style>
+      body{font-family:Arial,sans-serif;font-size:11px;margin:18px;color:#111}h1{font-size:16px;margin:0}h2{font-size:12px;background:#1e3a5f;color:#fff;padding:4px 6px;margin:12px 0 4px}
+      table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:4px;vertical-align:top;text-align:left}th{background:#eef1f5}
+      .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #d97706;padding-bottom:6px}.fot{display:flex;gap:6px;flex-wrap:wrap}.fot img{width:150px;height:110px;object-fit:cover}
+      .sig td{height:34px}@media print{button{display:none}}</style></head><body>
+      <div class="hd"><div><h1>ANÁLISE PRELIMINAR DE RISCO — APR</h1>Programa ESCUDO · In-Haus · Samarco Ubu</div><div><b>OM ${esc(o.numero)}</b><br>${esc(STATUS[o.status]?.n||'')}</div></div>
+      <h2>Identificação</h2><table><tr><th>Atividade</th><td colspan="3">${esc(o.descricao)}</td></tr>
+      <tr><th>Local</th><td>${esc(o.local||'')}</td><th>Equipamento/TAG</th><td>${esc(o.equipamento||'')}</td></tr>
+      <tr><th>Equipe</th><td>${esc(t?.label||'')}</td><th>Encarregado</th><td>${esc(o.encarregado||'')}</td></tr>
+      <tr><th>Data execução</th><td>${fd(o.dataExec)}</td><th>Avaliação de campo</th><td>${fd(a.data)} — ${esc([a.lider,a.seg].filter(Boolean).join(' / '))}</td></tr>
+      <tr><th>Parecer</th><td colspan="3"><b>${esc(STATUS[a.parecer]?.n||'Pendente')}</b> ${esc(a.restricoes||'')} ${esc(a.obs||'')}</td></tr></table>
+      ${arr(o.seguranca).length?`<h2>Requisitos de segurança da OM</h2><ul style="margin:4px 0 0 16px">${arr(o.seguranca).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+      <h2>Riscos e medidas de controle</h2><table><tr><th>Etapa</th><th>Perigo</th><th>Risco</th><th>P×S</th><th>Medidas de controle</th><th>Residual</th><th>Resp.</th></tr>
+      ${arr(o.riscos).map(r=>`<tr><td>${esc(r.etapa||'')}</td><td>${esc(r.perigo)}</td><td>${esc(r.risco||'')}</td><td>${r.p}×${r.s}=${nivel(r.p,r.s).v} ${nivel(r.p,r.s).n}</td><td>${String(r.medidas||'').split('\n').filter(Boolean).map(esc).join('<br>')}</td><td>${nivel(r.pr,r.sr).n}</td><td>${esc(r.resp||'')}</td></tr>`).join('')||'<tr><td colspan="7">—</td></tr>'}</table>
+      <h2>Recursos</h2><table><tr><th>Recurso</th><th>Tipo</th><th>Qtd</th><th>Status</th><th>Conferência</th></tr>${arr(o.recursos).map(r=>`<tr><td>${esc(r.item)}</td><td>${esc(r.tipo||'')}</td><td>${esc(r.qtd||'')}</td><td>${esc(r.status||'')}</td><td>${esc(r.conf||'')}</td></tr>`).join('')||'<tr><td colspan="5">—</td></tr>'}</table>
+      <h2>Treinamentos · Permissões · Procedimentos</h2><table><tr><th>Treinamentos</th><td>${arr(a.treinamentos).map(esc).join(', ')||'—'}</td></tr><tr><th>Permissões</th><td>${arr(a.permissoes).map(esc).join(', ')||'—'}</td></tr>
+      <tr><th>Procedimentos</th><td>${arr(o.procedimentos).map(p=>esc((p.codigo||'')+' '+p.titulo+' ('+(p.tipo||'')+')')).join('<br>')||'—'}</td></tr></table>
+      ${fotos.length?`<h2>Registros do local</h2><div class="fot">${fotos.map(([,m])=>`<img src="${m.data||m.url}">`).join('')}</div>`:''}
+      <h2>Ciência dos executantes</h2><table class="sig"><tr><th style="width:45%">Nome</th><th>Assinatura</th><th style="width:18%">Data</th></tr>
+      ${[...arr(o.executantes).map(n=>`<tr><td>${esc(n)}</td><td></td><td></td></tr>`), ...Array(3).fill('<tr><td></td><td></td><td></td></tr>')].join('')}</table>
+      <p style="margin-top:10px"><button onclick="print()">Imprimir</button></p></body></html>`);
+    w.document.close();
+  }
+};
+
+/* ── leitura do PDF da OM (pdf.js, tudo no navegador) ── */
+const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let _pdfjs = null;
+function carregarPdfJs(){
+  if(_pdfjs) return _pdfjs;
+  _pdfjs = new Promise((res,rej)=>{
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; res(window.pdfjsLib); };
+    sc.onerror = () => { _pdfjs = null; rej(new Error('sem conexão para carregar o leitor de PDF')); };
+    document.head.appendChild(sc);
+  });
+  return _pdfjs;
+}
+async function extrairTextoPdf(file){
+  const lib = await carregarPdfJs();
+  const pdf = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise;
+  const out = [];
+  for(let p=1; p<=Math.min(pdf.numPages, 15); p++){
+    const tc = await (await pdf.getPage(p)).getTextContent();
+    // reconstrói as linhas pela coordenada Y; espaço grande entre itens vira separador "  "
+    const linhas = {};
+    tc.items.forEach(it => { if(!it.str.trim()) return; const y = Math.round(it.transform[5]/3); (linhas[y] = linhas[y]||[]).push({x:it.transform[4], w:it.width||0, s:it.str}); });
+    Object.keys(linhas).map(Number).sort((a,b)=>b-a).forEach(y => {
+      const its = linhas[y].sort((a,b)=>a.x-b.x); let l = '', fim = null;
+      its.forEach(i => { if(fim!==null) l += (i.x - fim > 12) ? '   ' : (i.x - fim > 1 ? ' ' : ''); l += i.s; fim = i.x + i.w; });
+      out.push(l.trim());
+    });
+  }
+  return out.join('\n');
+}
+/* Procura os campos pelos rótulos mais comuns de OM (SAP PM e formulários internos).
+   Para ajustar ao layout da Samarco, edite os rótulos em ROTULOS_PDF. */
+const ROTULOS_PDF = {
+  numero:['n[ºo°.]*\\s*(?:da\\s*)?(?:om|ordem)','ordem\\s*de\\s*manuten[cç][aã]o','ordem','om'],
+  descricao:['descri[cç][aã]o\\s*(?:da\\s*)?(?:om|ordem|atividade|servi[cç]o)?','texto\\s*breve','t[ií]tulo','servi[cç]o'],
+  local:['local\\s*de\\s*instala[cç][aã]o','local','[aá]rea','setor'],
+  equipamento:['equipamento','tag'],
+  data:['data\\s*(?:de\\s*)?(?:in[ií]cio|execu[cç][aã]o|programad[ao]|planejad[ao]|base)','in[ií]cio\\s*(?:base|programado)?','data'],
+  prioridade:['prioridade'],
+  duracao:['dura[cç][aã]o','trabalho\\s*(?:planejado|total)','hh\\s*previst[oa]s?'],
+  equipe:['centro\\s*de\\s*trabalho','equipe','grupo\\s*de\\s*planejamento']
+};
+function campoPdf(linhas, rotulos){
+  for(const rot of rotulos){
+    const re = new RegExp('(?:^|\\s)'+rot+'\\s*[:\\-–#]?\\s*(.*)$', 'i');
+    for(let i=0;i<linhas.length;i++){
+      const m = re.exec(linhas[i]); if(!m) continue;
+      let v = m[1].split(/\s{3,}/)[0].trim().replace(/^[:\-–#\s]+/,'');
+      if(!v && linhas[i+1]) v = linhas[i+1].split(/\s{3,}/)[0].trim();  // valor na linha de baixo
+      if(v) return v;
+    }
+  }
+  return '';
+}
+/* ── Leitor do layout SAP "Ordem de Manutenção - Detalhado" (Samarco) ── */
+const TIPO_POR_SECAO = [
+  [/^ferramentas?/i, 'Ferramenta'],
+  [/^materia(is|l)/i, 'Material / Peça'],
+  [/^mobiliza/i, 'Mobilização / Logística'],
+  [/^(epi|equipamentos? de prote)/i, 'EPI'],
+  [/^(epc|sinaliza)/i, 'EPC / Sinalização'],
+  [/^equipamentos?/i, 'Equipamento'],
+  [/^dispositivos? grpm/i, 'GRPM'],
+  [/^acess[óo]rios/i, 'Ferramenta']
+];
+// Perigos sugeridos a partir do texto da OM (a Segurança confirma na avaliação)
+const REGRAS_PERIGO = [
+  {re:/munck|guindaste|i[çc]amento|cintas? de eleva|manilha|corda-guia|empilhadeira/i, perigo:'Movimentação e içamento de carga', risco:'Queda da carga, prensamento, atingimento', medidas:'Plano de rigging / içamento\nInspecionar cintas, manilhas e acessórios (checklist)\nIsolar e sinalizar a área de movimentação\nUsar corda-guia; ninguém sob a carga\nSinaleiro/rigger habilitado', perm:['Plano de Rigging'], trein:['NR-11 Movimentação de cargas','Rigger / Sinaleiro']},
+  {re:/bloqueio|pcrc\s*0?8|reenergiza|energias? (el[ée]trica|mec[âa]nica|residua)/i, perigo:'Energias perigosas (elétrica/mecânica)', risco:'Choque elétrico, partida inadvertida, liberação de energia residual', medidas:'Bloqueio e etiquetagem conforme PCRC 08 / IT RC 8.1\nTeste de energia zero antes de intervir\nCadeado e etiqueta individual de cada executante\nDesbloqueio só com área livre e pessoas retiradas', perm:['Bloqueio / LOTO'], trein:['Bloqueio de energias (LOTO)']},
+  {re:/esmerilhadeira|desbaste|lixadeira|disco de corte/i, perigo:'Ferramenta abrasiva rotativa (esmerilhadeira)', risco:'Projeção de partículas, corte, ruptura do disco', medidas:'Usar GRPM obrigatório\nInspecionar disco (validade/rotação) e capa de proteção\nProtetor facial + óculos, luva de vaqueta, protetor auricular\nIsolar a área de projeção', perm:[], trein:[]},
+  {re:/acoplamento|sentido de rota[çc][ãa]o|girar manualmente|eixo/i, perigo:'Partes móveis / rotativas', risco:'Aprisionamento, esmagamento de membros', medidas:'Girar eixo somente com equipamento bloqueado\nTeste de rotação com acoplamento desacoplado\nReinstalar proteção do acoplamento antes da operação', perm:[], trein:['NR-12 Máquinas']},
+  {re:/tubula[çc]|flange|suc[çc][ãa]o|recalque|escorvar|press[ãa]o/i, perigo:'Linhas com fluido / pressão', risco:'Vazamento, projeção de fluido, contato com polpa', medidas:'Confirmar linhas isoladas, drenadas e despressurizadas\nAbrir flanges afastado da linha de projeção\nAperto gradual e cruzado dos flanges', perm:[], trein:[]},
+  {re:/alavanca|posicionar|esfor[çc]o|torqu[íi]metro|chave catraca/i, perigo:'Ergonomia / esforço físico', risco:'Lesões musculoesqueléticas, prensamento de mãos', medidas:'Postura adequada e trabalho em dupla para cargas\nNão posicionar mãos entre base e equipamento\nPausas e revezamento', perm:[], trein:[]},
+  {re:/martelo|ferramentas? mec[âa]nicas|chaves? combinadas|esp[áa]tula|raspador|escova de a[çc]o/i, perigo:'Ferramentas manuais', risco:'Impacto, cortes, projeção de partículas', medidas:'Inspecionar ferramentas (checklist) antes do uso\nLuvas e óculos de segurança\nFerramenta adequada para cada tarefa', perm:[], trein:[]},
+  {re:/andaime:\s*sim\(\s*x|plataforma elevat[óo]ria:\s*sim\(\s*x|escada:\s*sim\(\s*x|trabalho em altura/i, perigo:'Trabalho em altura', risco:'Queda de pessoa ou material', medidas:'Cinto paraquedista com dupla trava\nAncoragem dimensionada\nAndaime liberado (cartão verde)', perm:['Trabalho em Altura (checklist)'], trein:['NR-35 Trabalho em altura']},
+  {re:/espa[çc]o confinado|interior (do|da) (tanque|caixa|silo)/i, perigo:'Espaço confinado', risco:'Atmosfera perigosa, aprisionamento', medidas:'PET emitida\nMonitoramento de gases contínuo\nVigia habilitado', perm:['PET — Espaço Confinado'], trein:['NR-33 Trabalhador','NR-33 Vigia']},
+  {re:/solda|corte a quente|ma[çc]arico/i, perigo:'Trabalho a quente (solda/corte)', risco:'Incêndio, queimadura, fumos', medidas:'PTQ emitida\nExtintor no local e observador de fogo\nRemover inflamáveis da área', perm:['PTQ — Trabalho a Quente'], trein:['NR-34 Trabalho a quente']}
+];
+
+function parseOMSap(txt){
+  const L = txt.split('\n').map(s=>s.trim())
+    .filter(l => l && !/^Ordem de Manuten[çc][ãa]o\s*-\s*Detalhado$/i.test(l) && !/^Data:.*P[áa]gina:/i.test(l) && !/^_{5,}$/.test(l));
+  const T = L.join('\n');
+  const g = (re, i=1) => { const m = re.exec(T); return m ? (m[i]||'').trim() : ''; };
+  const dt = s => { const m = /(\d{2})\.(\d{2})\.(\d{4})/.exec(s||''); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
+  const secao = (ini, fim) => { const i = T.search(ini); if(i<0) return ''; const r = T.slice(i).replace(ini,''); const j = r.search(fim); return (j<0? r : r.slice(0,j)).trim(); };
+  const d = { sap:{}, recursos:[], procedimentos:[], operacoes:[], seguranca:[], executantesSap:[], perigos:[], permissoes:[], treinamentos:[] };
+
+  d.numero = g(/Ordem:[^\n]*\n(\d{6,12})\b/) || g(/Ordem:\s*(\d{6,12})/);
+  d.descricao = g(/Ordem:\s*Desc\.:\s*([^\n]+)/);
+  const locInst = g(/Loc\.Inst:\s*(\S+)/), locDesc = g(/Loc\.Inst:[^\n]*?Desc\.:\s*([^\n]+)/);
+  d.local = locDesc || locInst;
+  const eq = g(/Equipamento:\s*([^\n]*?)\s*(?:Desc\.:|$)/m);
+  d.equipamento = (eq && !/^desc/i.test(eq)) ? eq : ((locDesc.match(/^[A-Z]\d{2}-[A-Z0-9]+/)||[''])[0]);
+  const cMatch = /Centro trab\. respons[áa]vel:\s*(\S+)\s+Desc\.:\s*([^\n]+)/.exec(T);
+  d.dataExec = dt(g(/Data de In[íi]cio:\s*([\d.]+)/));
+  d.sap = {
+    ordem:d.numero, locInst, locDesc, centro: cMatch ? cMatch[1]+' — '+cMatch[2].trim() : '',
+    inicio: g(/Data de In[íi]cio:\s*([\d.]+\s+[\d:]+)/), fim: g(/Data de Fim:\s*([\d.]+\s+[\d:]+)/).replace(/\s+/g,' '),
+    criadoPor: g(/Criado por:\s*(\S+)/),
+    breve: secao(/Descri[çc][ãa]o breve da atividade:/, /\nDescri[çc][ãa]o da falha:|\nN[úu]mero da nota/),
+    falha: secao(/Descri[çc][ãa]o da falha:/, /\nN[úu]mero da nota|\nTipos\s|\nMaterial\s/),
+    nota: g(/N[úu]mero da nota[^\n]*\n(\d{6,})/) || g(/\nNota:\s*(\d+)/)
+  };
+
+  // materiais reservados (tabela)
+  L.forEach(l => {
+    const m = /^(\d{5,9})\s{2,}(.+?)\s{2,}([A-Z])\s{2,}([\d.,]+)\s{2,}(\S+)\s{2,}(\d{8,12})\s+(\d{4})/.exec(l);
+    if(m) d.recursos.push({ item:m[2].trim(), tipo:'Material / Peça', qtd:m[4].replace(/,000$/,'')+' '+m[5], status:'Solicitado', obs:`Cód. ${m[1]} · Reserva ${m[6]}/${m[7]}` });
+  });
+
+  // operações
+  const fimOps = T.search(/\nFun[çc][ãa]o\s+Parceiro/);
+  const opsTxt = fimOps>0 ? T.slice(0, fimOps) : T;
+  const blocos = opsTxt.split(/\n(?=Opera[çc][ãa]o:\s*\d{4})/).filter(b => /^Opera[çc][ãa]o:\s*\d{4}/.test(b));
+  blocos.forEach(b => {
+    const h = /^Opera[çc][ãa]o:\s*(\d{4})\s*-\s*([^\n]*)/.exec(b);
+    let corpo = (b.split(/Descri[çc][ãa]o Detalhada:\s*\n?/)[1]||'').split(/\n?Centro de Trabalho:/)[0].trim();
+    let titulo = h[2].replace(/[<.]+$/,'').trim();
+    const pl = corpo.split('\n')[0]||'';
+    if(pl && norm(pl).startsWith(norm(titulo).slice(0,12))){ titulo = pl.replace(/\.$/,''); corpo = corpo.split('\n').slice(1).join('\n').trim(); }
+    const op = { num:h[1], titulo, texto:corpo,
+      centro: (/Centro de Trabalho:\s*([^\n]+)/.exec(b)||[])[1]||'',
+      qtd: (/Quantidade:\s*([\d,]+)/.exec(b)||[])[1]||'', duracao: ((/Dura[çc][ãa]o:\s*([\d,]+\s*H?)/.exec(b)||[])[1]||'').replace(/\s+/g,' '),
+      hh: (/Hh:\s*([\d,]+)/.exec(b)||[])[1]||'',
+      ini: (/Data in[íi]cio programada:\s*([\d.]+\s+[\d:]+)/.exec(b)||[])[1]||'', fim: (/Data fim programada:\s*([\d.]+\s+[\d:]+)/.exec(b)||[])[1]||'' };
+    d.operacoes.push(op);
+    extrairSecoes(corpo, d, /seguran/i.test(titulo));
+  });
+
+  // procedimentos (código Samarco tipo SMIN-POP-GMU-247-00) + referências de segurança
+  for(let i=0;i<L.length;i++){
+    const m = /^([A-Z]{2,6}(?:-[A-Z0-9]{2,6}){2,5})\s+-\s+(.+)$/.exec(L[i]);
+    if(!m) continue;
+    let tit = m[2];
+    while(L[i+1] && /^[A-ZÀ-Ú0-9 ,./()]+$/.test(L[i+1]) && !/^[A-Z]{2,6}-/.test(L[i+1]) && !/:/.test(L[i+1])){ tit += ' ' + L[++i]; }
+    d.procedimentos.push({ tipo:/^.{2,6}-(PSE|PRS|SST|SEG)/.test(m[1])?'Segurança':'Operacional', codigo:m[1], titulo:tit.trim(), obs:'Referência da OM' });
+  }
+  const refs = new Set(); (T.match(/\b(PCRC\s*\d+(?:\.\d+)?|IT\s*RC\s*\d+(?:\.\d+)?)/g)||[]).forEach(r => refs.add(r.replace(/\s+/g,' ')));
+  refs.forEach(r => d.procedimentos.push({ tipo:'Segurança', codigo:r, titulo:/PCRC\s*0?8|RC\s*8/.test(r)?'Bloqueio de energias perigosas':'Requisito crítico', obs:'Citado na OM' }));
+  d.semProcEspecifico = /n[ãa]o foi encontrado procedimento/i.test(T);
+
+  // equipe (parceiros SAP)
+  L.forEach(l => {
+    const m = /^(Z[A-Z])\s+(\d+)\s+(.+?)\s{2,}(.+)$/.exec(l); if(!m) return;
+    const p = { funcao:m[1], matricula:m[2], nome:m[3].trim(), papel:m[4].trim() };
+    if(m[1]==='ZR') d.executantesSap.push(p.nome);
+    else if(m[1]==='ZO') d.sap.chEquipe = p.nome;
+    else if(m[1]==='ZQ') d.sap.programacao = p.nome;
+    else if(m[1]==='ZP') d.sap.planejamento = p.nome;
+  });
+
+  // texto da nota (histórico) + recursos marcados sim(x)
+  const nt = secao(/\nNota:\s*\d+\s*\n(?:Descri[çc][ãa]o:)?/, /\nSintoma:/);
+  if(nt) d.sap.notaTexto = nt.split('\n').map(s=>s.replace(/^\*\s?/,'').trim()).filter(Boolean).join('\n');
+  (T.match(/\*?\s*([A-Za-zÀ-ú ]{3,30}):\s*sim\(\s*x\s*\)/gi)||[]).forEach(s => {
+    const nome = /([A-Za-zÀ-ú ]{3,30}):/.exec(s)[1].replace(/^\*?\s*/,'').trim();
+    if(/documento/i.test(nome)) return;
+    if(!d.recursos.some(r => norm(r.item).includes(norm(nome)))) d.recursos.push({ item:nome, tipo:/munck|guindaste|empilhadeira/i.test(nome)?'Içamento / Guindaste':/andaime|escada|plataforma/i.test(nome)?'Andaime':'Equipamento', qtd:'', status:'Pendente', obs:'Marcado na nota' });
+  });
+  const esp = { mec:'Mecânica', sol:'Solda', ele:'Elétrica', aut:'Automação', lub:'Lubrificação', inst:'Instrumentação' };
+  d.sap.especialidades = [...T.matchAll(/\(\s*x\s*\)\s*(mec|sol|ele|aut|lub|inst)\b/gi)].map(m=>esp[m[1].toLowerCase()]);
+  d.sap.apoios = d.operacoes.filter(o => /^apoio/i.test(o.titulo)).map(o => o.titulo.replace(/^apoio\s*(ao|à|a)?\s*/i,'') + (o.centro?' ('+o.centro.split(' - ')[0]+')':''));
+
+  // totais
+  const num = s => parseFloat(String(s||'0').replace(',','.'))||0;
+  d.sap.hhTotal = d.operacoes.reduce((a,o)=>a+num(o.hh),0).toLocaleString('pt-BR');
+  d.duracao = d.sap.hhTotal+' Hh · '+d.operacoes.length+' operações';
+  d.escopo = d.operacoes.map(o => `${o.num} — ${o.titulo}`).join('\n');
+  d.prioridade = 'Normal';
+
+  // sugestões de perigos, permissões e treinamentos
+  REGRAS_PERIGO.forEach(r => { if(r.re.test(T)){ d.perigos.push({perigo:r.perigo, risco:r.risco, medidas:r.medidas}); r.perm.forEach(x=>d.permissoes.push(x)); r.trein.forEach(x=>d.treinamentos.push(x)); } });
+  d.permissoes = ['PT — Permissão de Trabalho', ...new Set(d.permissoes)];
+  d.treinamentos = [...new Set(d.treinamentos)];
+
+  // dedup recursos
+  const vistos = new Set();
+  d.recursos = d.recursos.filter(r => { const k = r.tipo+'|'+norm(r.item); if(vistos.has(k)) return false; vistos.add(k); return true; });
+  d.recursos.forEach(r => { r.obs = String(r.obs||'').replace(/\s{2,}/g,' '); r.origem = 'om'; });
+  d.procedimentos.forEach(p => p.origem = 'om');
+  return d;
+}
+
+// lê "Ferramentas:", "Materiais:", "Mobilizações:", "Dispositivos GRPM:" dentro de uma operação
+function extrairSecoes(corpo, d, ehSeguranca){
+  const linhas = corpo.split('\n').map(s=>s.trim()).filter(Boolean);
+  let tipo = null, ult = null, rotulo = '', grpm = null;
+  const add = (item, extra={}) => { item = item.replace(/^[-•*]\s*/,'').replace(/[;.]$/,'').trim(); if(!item) return null;
+    const r = { item, tipo, qtd:'', status:'Pendente', obs:'', ...extra }; d.recursos.push(r); return r; };
+  for(let i=0;i<linhas.length;i++){
+    const l = linhas[i];
+    const semTraco = l.replace(/^-\s*/,'');
+    const sec = /^([A-Za-zÀ-ú' ]{3,30}):\s*$/.exec(semTraco);
+    if(sec){ const t = TIPO_POR_SECAO.find(([re]) => re.test(sec[1])); if(t){ tipo = t[1]; ult = null; rotulo=''; if(tipo==='GRPM'){ grpm = null; } continue; } }
+    if(ehSeguranca){
+      if(/^-/.test(l)) d.seguranca.push(semTraco);
+      else if(d.seguranca.length && /^[a-zà-ú]/.test(l)) d.seguranca[d.seguranca.length-1] += ' ' + l;
+      continue;
+    }
+    if(!tipo) continue;
+    if(tipo==='GRPM'){
+      const kv = /^-?\s*(ID GRPM|NOME|FUN[ÇC][ÃA]O|USO)\s*:\s*(.+)$/i.exec(l);
+      if(kv){ const k = norm(kv[1]);
+        if(k.startsWith('id')){ grpm = { item:kv[2].trim(), tipo:'GRPM (dispositivo)', qtd:'1', status:'Pendente', obs:'' }; d.recursos.push(grpm); }
+        else if(grpm){ if(k==='nome') grpm.item += ' — ' + kv[2].trim(); else grpm.obs = (grpm.obs?grpm.obs+' · ':'') + kv[2].trim(); }
+      }
+      continue;
+    }
+    // continuação de linha quebrada (começa minúscula)
+    if(ult && !/^-/.test(l) && /^[a-zà-ú(]/.test(l)){ ult.item += ' ' + l.replace(/[;.]$/,''); continue; }
+    if(/^(RC|Pedido|Reserva|Req\.?)\s*:/i.test(l)){ if(ult) ult.obs = (ult.obs?ult.obs+' · ':'') + l; continue; }
+    if(/:\s*$/.test(l) && !/^-/.test(l)){ rotulo = l.replace(/:\s*$/,''); continue; }
+    if(rotulo){ ult = add(rotulo, { obs:l }); rotulo=''; continue; }
+    ult = add(l);
+  }
+  d.recursos.forEach(r => { if(r.tipo==='Mobilização / Logística' && /munck|guindaste/i.test(r.item)) r.tipo = 'Içamento / Guindaste'; });
+}
+
+
+function parseOM(txt){
+  if(/Ordem de Manuten[çc][ãa]o\s*-\s*Detalhado/i.test(txt)) return parseOMSap(txt);
+  const L = txt.split('\n').map(s=>s.trim()).filter(Boolean), d = {};
+  let num = campoPdf(L, ROTULOS_PDF.numero).match(/\d{5,12}/);
+  if(!num) num = txt.match(/\b(\d{8,12})\b/);
+  d.numero = num ? num[0] : '';
+  d.descricao = campoPdf(L, ROTULOS_PDF.descricao).slice(0,140);
+  d.local = campoPdf(L, ROTULOS_PDF.local).slice(0,80);
+  d.equipamento = campoPdf(L, ROTULOS_PDF.equipamento).slice(0,60);
+  const dt = (campoPdf(L, ROTULOS_PDF.data).match(/(\d{2})[\/.\-](\d{2})[\/.\-](\d{2,4})/) || txt.match(/(\d{2})\/(\d{2})\/(\d{4})/));
+  if(dt){ const a = dt[3].length===2 ? '20'+dt[3] : dt[3]; d.dataExec = `${a}-${dt[2]}-${dt[1]}`; }
+  const pr = norm(campoPdf(L, ROTULOS_PDF.prioridade));
+  if(pr) d.prioridade = /alta|emerg|urg/.test(pr) ? 'Alta' : /baixa/.test(pr) ? 'Baixa' : /^1\b/.test(pr) ? 'Alta' : /^4\b/.test(pr) ? 'Baixa' : 'Normal';
+  d.duracao = campoPdf(L, ROTULOS_PDF.duracao).slice(0,30);
+  d.equipe = campoPdf(L, ROTULOS_PDF.equipe);
+  // operações no padrão SAP (0010, 0020…) viram o escopo / passo a passo
+  const ops = L.filter(l => /^0\d{3}\b/.test(l)).map(l => '• '+l.replace(/^0\d{3}\s*/,'').split(/\s{3,}/)[0]);
+  if(ops.length) d.escopo = ops.join('\n');
+  return d;
+}
+
+function casarNome(n){
+  const k = norm(n).trim(); if(!k) return null;
+  const todos = teamList().flatMap(t => t.members.map(m => ({m, t:t.id})).concat(t.enc?[{m:t.enc, t:t.id}]:[]));
+  return todos.find(x => norm(x.m)===k) || todos.find(x => norm(x.m).startsWith(k)) || null;
+}
+function aplicarPdf(om, d){
+  if(!d || !d.sap) return om;
+  const rec = Object.fromEntries(ents(om.recursos).filter(([,r]) => r.origem!=='om'));
+  d.recursos.forEach(r => rec[nid('R')] = {...r, ts:now()});
+  const proc = Object.fromEntries(ents(om.procedimentos).filter(([,p]) => p.origem!=='om'));
+  d.procedimentos.forEach(p => proc[nid('P')] = {...p, ts:now()});
+  return {...om, recursos:rec, procedimentos:proc, sap:d.sap,
+    operacoes:Object.fromEntries(d.operacoes.map(o => ['op'+o.num, o])),
+    seguranca:d.seguranca, perigosSug:d.perigos, sugPerm:d.permissoes, sugTrein:d.treinamentos, semProcEspecifico:!!d.semProcEspecifico};
+}
+const resumoImport = d => `Importado do PDF: ${d.recursos.length} recursos, ${d.procedimentos.length} procedimentos, ${d.seguranca.length} requisitos de segurança, ${d.operacoes.length} operações`;
+
+function blocoExec(eqId, marcados){
+  const t = teamById(eqId);
+  const nomes = [...new Set([...(t?.members||[]), ...marcados])];
+  if(!nomes.length) return `<input name="execExtra" value="${esc(marcados.join(', '))}" placeholder="Nomes separados por vírgula">`;
+  return `<div class="ck" data-multi="exec" style="max-height:180px;overflow-y:auto">${nomes.map(n=>`<label><input type="checkbox" name="exec" value="${esc(n)}" ${marcados.includes(n)?'checked':''}>${esc(n)}</label>`).join('')}</div>
+    <input name="execExtra" style="margin-top:6px" placeholder="Outros (separados por vírgula)">`;
+}
+
+window.__aprPdf = { extrairTextoPdf, parseOM };  // para diagnóstico no console
+/* ── inicialização ── */
+render();
+await DB.init();
+DB.listen('escudo/teams', v => { S.teams = v||{}; if(S.view!=='om') render(); });
+DB.listen(`${ROOT}/oms`, v => {
+  S.oms = v||{};
+  if(!$('mbg').classList.contains('on')) render();
+});
+</script>
+</body>
+</html>
